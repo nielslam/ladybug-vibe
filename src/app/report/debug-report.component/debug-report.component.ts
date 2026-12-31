@@ -55,6 +55,10 @@ export class DebugReportComponent implements ReportComponentCallback, OnInit, On
     this.debugTreeComponent.addReportToTree(report);
   }
 
+  selectCheckpoint(uid: string): void {
+    this.debugTreeComponent.selectCheckpoint(uid);
+  }
+
   closeEntireTree(): void {
     this.debugTreeComponent.closeEntireTree();
     this.sharedStrategy.changeReportValueState('none');

@@ -73,6 +73,22 @@ export class DebugTreeComponent implements OnInit, OnDestroy {
     this.refreshReports();
   }
 
+  /** Selecteert de checkpoint met deze uid (vanuit de Flow-weergave). */
+  selectCheckpoint(uid: string): void {
+    const find = (items: FileTreeItem[] | undefined): FileTreeItem | undefined => {
+      for (const item of items ?? []) {
+        if ((item.originalValue as { uid?: string } | undefined)?.uid === uid) return item;
+        const found = find(item.children);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    const item = find(this.tree?.items);
+    if (item) {
+      this.tree.selectItem(item.path);
+    }
+  }
+
   closeEntireTree(): void {
     this.lastReport = null;
     this.tree.clearItems();
