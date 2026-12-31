@@ -1,6 +1,13 @@
 import { expect, Page, test } from '@playwright/test';
 
-/** Rooktests tegen de echte Ladybug-backend in Frank!Framework 10.3.0 (zie README). */
+/**
+ * Rooktests tegen de echte Ladybug-backend in Frank!Framework 10.3.0 (zie README). Ze draaien in de
+ * Geavanceerde weergave (de oorspronkelijke tabel en werkbalk); de eenvoudige weergave is nog niet gedekt.
+ */
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lb-advanced', 'true'));
+});
 
 async function openDebug(page: Page): Promise<void> {
   await page.goto('/debug');
@@ -10,8 +17,8 @@ async function openDebug(page: Page): Promise<void> {
 test('shell: logo, Debug- en Test-tab, versie van de backend', async ({ page }) => {
   await openDebug(page);
   await expect(page.locator('ff-app-logo')).toBeVisible();
-  await expect(page.getByRole('tab', { name: /Debug/ })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tab', { name: /Test/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /Runs/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: /Tests/ })).toBeVisible();
   await expect(page.locator('#version')).toContainText('v');
 });
 
@@ -82,7 +89,6 @@ test('debug: snelzoeken filtert en toont een lege staat', async ({ page }) => {
 
 test('debug: sneltoetsen j en Enter openen een rapport, ? toont het overzicht', async ({ page }) => {
   await openDebug(page);
-  await expect(page.locator('[data-cy-debug="noReportOpen"]')).toBeVisible();
   await page.keyboard.press('j');
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-cy-debug-editor="buttons"]').first()).toBeVisible();

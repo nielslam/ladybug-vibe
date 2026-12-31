@@ -89,24 +89,38 @@ Schermafbeeldingen voor en na staan in de scratchpad van de sessie (`ladybug-ux/
 | A12 | alle | **Geen sneltoetsen** om door de lijst te lopen (j/k), te openen (Enter) of te zoeken (/). | laag |
 | A13 | alle | Toast "Data loaded!" bij elke refresh: ruis. | laag |
 
-## 5. Wat we (op branch `gebruiksvriendelijker`) aanpakken
+## 5. Wat we (op branch `gebruiksvriendelijker`) gedaan hebben
 
-Op volgorde van waarde per taak:
+### Ronde 1: kleine verbeteringen (blijven in de Geavanceerde weergave)
 
-1. **Rustige status** (A1): geen gekleurde rijen meer, maar een statustag (`ff-tag`, success/error/neutral) in de
-   Status-kolom en een rode linkerrand bij fouten. Hover en selectie op tokens.
-2. **Leesbare tabel** (A2, A5): lange waarden worden in het midden ingekort (begin…eind) met de volledige waarde als
-   tooltip; eindtijd met een relatieve tijd ernaast ("5 min ago") en de absolute tijd als tooltip.
-3. **Snelzoeken** (A3): zoekveld boven de tabel dat in de geladen rijen zoekt op alle kolommen (naam, correlation
-   id, status …), met `/` als sneltoets. De backendfilters in de lade blijven.
-4. **Werkbalk met tekst** (A4, A11): Refresh, Filters, Settings met label; tooltip bij het aantal ("Show at most N of
-   M reports"), uitleg bij de view; "Compare" staat er altijd, uitgeschakeld met de hint "select two reports".
-5. **Lege staten** (A6, A10): uitleg in de lege tabel en in het lege rapportpaneel ("Select a report …").
-6. **Rapport** (A7, A8, A9): pad van de gekozen checkpoint als broodkruimel; "Save as test" als knop met tekst;
-   een (i)-uitleg bij de stub-strategieën, met tekst uit de manual.
-7. **Test-tab** (A10): samenvatting "N passed · M failed · K not run" met tags; kolomkop "Actions"; lege staat.
-8. **Sneltoetsen** (A12): `j`/`k` naar de volgende/vorige rij, `Enter` opent, `/` zoekt, `?` toont een overzicht.
+Statustag i.p.v. groene rijen (A1), lange ids in het midden ingekort (A2), snelzoeken met `/` (A3), werkbalk met
+tekst en een altijd zichtbare Compare (A4, A11), lege staten (A6), kop boven de checkpoint, "Save as test" met
+tekst, uitleg bij stub-strategieën (A7–A9), samenvatting geslaagd/mislukt in Tests (A10) en sneltoetsen (A12).
 
-Bewust niet gedaan: de filterlade en instellingen inhoudelijk wijzigen, de Compare-tab herzien, de backend
-aanraken, A13 (de toast komt uit gedeelde code en wordt ook door Cypress gebruikt) en standaardkolommen verbergen
-(die komen per view van de backend).
+### Ronde 2: radicaal eenvoudiger (de nieuwe standaard)
+
+Uitgangspunt: Ladybug is er voor drie taken (een run onderzoeken, twee runs vergelijken, runs als regressietest
+bewaren en draaien). De standaardweergave laat alleen zien wat daarvoor nodig is; al het andere staat achter de
+schakelaar **Advanced** rechtsboven (onthouden per browser), daar staat de oorspronkelijke Ladybug ongewijzigd.
+
+1. **Runs** (was Debug) is een master-detail: links een rustige lijst van runs (statusstip, adapter, configuratie,
+   tijd, duur; correlation id klein eronder), met zoeken, *All/Errors* en vinkjes om te vergelijken. Rechts de
+   geopende run.
+2. **Startscherm "What do you want to do?"** als er nog niets open is: drie taakkaarten (onderzoeken, vergelijken,
+   regressietests) met uitleg in één zin, plus een verwijzing naar Advanced.
+3. **Flow-weergave** van een run (nieuw): de checkpointboom als tijdlijn van stappen (pipeline → pipes →
+   senders), per stap invoer en uitvoer naast elkaar; fouten rood met de foutmelding als "Error"; sessiesleutels en
+   info ingeklapt ("3 session keys"); lange waarden afgekapt met *Show all*; *Inspect →* per stap springt naar de
+   oude boom + editor op die checkpoint.
+4. **Kop van de run** met status (afgeleid van het eindpunt: Succeeded/Failed), tijd, correlation id, en de
+   acties die ertoe doen: *Save as test* (primair), *Rerun* (met uitslag "same/different result"), *Flow/Inspect*.
+5. **Tests** (was Test): in de eenvoudige weergave alleen *Run selected*, verwijderen, kopiëren, downloaden en
+   uploaden; uitslag als tag *Same as saved* / *Different* met de technische regel klein erachter; lege kolommen
+   (Description, Variables) verdwijnen; "Pipeline " voor elke naam weg. Mappen verplaatsen, klonen, storage ids,
+   Reset/Delete all en Convert to Larva staan onder Advanced.
+6. **Advanced**-schakelaar in de kopbalk. Alles wat uit de eenvoudige weergave verdween, is daar te vinden (en
+   deels ook via het ⋯-menu boven de runs: filters, instellingen, download, upload, alles verwijderen).
+
+Bewust niet gedaan: de backend aanraken, de Compare-tab herontwerpen, Debug en Test samenvoegen tot één pagina
+(de router en tabservice leunen op twee vaste tabs), een command palette. Tijden in de lijst komen als servertijd
+zonder tijdzone van de backend; we tonen ze daarom absoluut en niet als "x min geleden".
