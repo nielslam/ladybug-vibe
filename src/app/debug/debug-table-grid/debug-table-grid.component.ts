@@ -36,7 +36,7 @@ import {
   SortDirection,
 } from '@frankframework/ui-angular';
 import {
-  formatRelativeTime,
+  formatCompactTime,
   isTypingTarget,
   middleTruncate,
   moveIndex,
@@ -312,7 +312,7 @@ export class DebugTableGridComponent implements OnInit, OnDestroy {
 
   protected getRelativeTime(row: RowData, columnName: string): string | null {
     const date = parseTimestamp(row.fields[columnName]);
-    return date ? formatRelativeTime(date) : null;
+    return date ? formatCompactTime(date) : null;
   }
 
   protected getCellTitle(row: RowData, column: Column): string {

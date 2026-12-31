@@ -72,9 +72,6 @@
                   }
                   @case ('time') {
                     {{ getMetadata(row, column.name) | tableCellShortener }}
-                    @if (getRelativeTime(row, column.name); as relative) {
-                      <span class="relative-time lb-muted" aria-hidden="true">{{ relative }}</span>
-                    }
                   }
                   @case ('long') {
                     {{ truncate(getMetadata(row, column.name)) }}

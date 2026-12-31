@@ -1,4 +1,5 @@
 import {
+  formatCompactTime,
   describeCheckpointType,
   formatRelativeTime,
   isTypingTarget,
@@ -97,5 +98,11 @@ describe('ux-util', () => {
     expect(describeCheckpointType('Abortpoint').tone).toBe('error');
     expect(describeCheckpointType('Weird').label).toBe('Weird');
     expect(describeCheckpointType(null).label).toBe('Checkpoint');
+  });
+
+  it('formatCompactTime', () => {
+    const now = new Date(2026, 11, 31, 12, 0, 0);
+    expect(formatCompactTime(new Date(2026, 11, 31, 9, 5, 7), now)).toBe('09:05:07');
+    expect(formatCompactTime(new Date(2026, 11, 30, 9, 5, 7), now)).toBe('30 Dec 09:05');
   });
 });

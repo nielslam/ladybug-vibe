@@ -1,4 +1,4 @@
-<div class="box">
+<div class="box" [class.simple]="!layout.advanced()">
   <div class="top">
     @if (views && currentView) {
       <app-debug-table-with-controls
@@ -11,8 +11,86 @@
     }
   </div>
   <div id="bottom-half" class="bottom">
+    @if (!layout.advanced()) {
+      @if (openedReport; as report) {
+        <header class="run-header" data-cy-run-header>
+          <div class="run-title">
+            <span class="run-kicker lb-muted">{{ configurationOf(report) }}</span>
+            <h1 class="run-name">{{ adapterOf(report) }}</h1>
+            <div class="run-facts">
+              <ff-tag [tone]="reportTone(report)">{{ reportStatus(report) }}</ff-tag>
+              <span class="lb-muted" [title]="'Started ' + (report.startTime | date: 'yyyy-MM-dd HH:mm:ss')">
+                {{ report.startTime | date: 'd MMM, HH:mm:ss' }}
+              </span>
+              @if (report.correlationId) {
+                <span class="lb-muted cid" [title]="'Correlation id: ' + report.correlationId">{{ report.correlationId }}</span>
+              }
+            </div>
+          </div>
+          <div class="run-actions">
+            <ff-segmented-control aria-label="View" data-cy-run-mode
+                                  [options]="modeOptions" [value]="mode" (valueChange)="setMode($event)"/>
+            <button ff-button variant="primary" size="sm" data-cy-run="saveAsTest"
+                    title="Save this run in Tests so you can replay it later as a regression test"
+                    [disabled]="busy" (click)="saveAsTest(report)">
+              <i class="bi bi-clipboard-check" aria-hidden="true"></i> Save as test
+            </button>
+            <button ff-button variant="secondary" size="sm" data-cy-run="rerun"
+                    title="Send the original input through the adapter again and check whether the result is the same"
+                    [disabled]="busy" (click)="rerun(report)">
+              <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Rerun
+            </button>
+            <button ff-icon-button variant="ghost" size="sm" label="Close run" title="Close" (click)="closeReport()">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+          </div>
+          @if (rerunResult) {
+            <p class="rerun-result" role="status" [class.same]="rerunResult.equal">
+              <i class="bi" [class.bi-check-circle]="rerunResult.equal" [class.bi-exclamation-triangle]="!rerunResult.equal" aria-hidden="true"></i>
+              {{ rerunResult.equal ? 'Rerun gave the same result.' : 'Rerun gave a different result.' }}
+              <span class="lb-muted">{{ rerunResult.info }}</span>
+            </p>
+          }
+        </header>
+        @if (mode === 'flow') {
+          <div class="flow-scroll">
+            <app-report-flow [report]="report" (inspect)="inspectCheckpoint($event)"/>
+          </div>
+        }
+      } @else {
+        <section class="welcome" data-cy-debug="noReportOpen">
+          <h1 class="welcome-title">What do you want to do?</h1>
+          <p class="welcome-lead lb-muted">
+            Ladybug records every run of an adapter: what came in, what each pipe and sender did, and what went out.
+            Use it to find out why a message failed, and to keep runs as regression tests.
+          </p>
+          <div class="tasks">
+            <article class="task">
+              <i class="bi bi-search task-icon" aria-hidden="true"></i>
+              <h2>Investigate a run</h2>
+              <p class="lb-muted">Pick a run on the left. Switch to <strong>Errors</strong> to see only failed runs, or press <kbd>/</kbd> to search by name or correlation id.</p>
+            </article>
+            <article class="task">
+              <i class="bi bi-layout-split task-icon" aria-hidden="true"></i>
+              <h2>Compare two runs</h2>
+              <p class="lb-muted">Tick two runs in the list (or press <kbd>x</kbd>) and choose <strong>Compare these two runs</strong>.</p>
+            </article>
+            <article class="task">
+              <i class="bi bi-clipboard-check task-icon" aria-hidden="true"></i>
+              <h2>Run regression tests</h2>
+              <p class="lb-muted">Open a run and <strong>Save as test</strong>. In <a routerLink="/test">Tests</a> you replay them and see what changed.</p>
+            </article>
+          </div>
+          <p class="welcome-foot lb-muted">
+            Need views, stub strategies, metadata or upload? Use <button type="button" class="link" (click)="layout.set(true)">Advanced</button> in the top bar.
+          </p>
+        </section>
+      }
+    }
     @if (currentView) {
-      <app-debug-report #reportComponent (closeReportEvent)="reportClosedSubject.next(true)"></app-debug-report>
+      <div class="inspect" [class.hidden]="!layout.advanced() && (!openedReport || mode === 'flow')">
+        <app-debug-report #reportComponent (closeReportEvent)="onReportClosed()"></app-debug-report>
+      </div>
     }
   </div>
 </div>

@@ -1,0 +1,67 @@
+<div class="run-list" data-cy-run-list>
+  <div class="list-tools">
+    <span class="search">
+      <i class="bi bi-search search-icon" aria-hidden="true"></i>
+      <input ff-input #search type="search" class="search-input" data-cy-debug="quickSearch"
+             placeholder="Search runs" aria-label="Search runs (name, correlation id, status…)" aria-keyshortcuts="/"
+             [value]="query" (input)="setQuery($any($event.target).value)"
+             (keydown.escape)="setQuery(''); search.blur()"/>
+    </span>
+    <ff-segmented-control aria-label="Show" [options]="showOptions" [value]="show" (valueChange)="setShow($event)" />
+  </div>
+
+  @if (checkedCount() > 0) {
+    <div class="selection-bar" role="status">
+      <span>{{ checkedCount() }} selected</span>
+      <button ff-button variant="ghost" size="sm" (click)="clearSelection()">Clear</button>
+    </div>
+  }
+
+  @if (!loaded) {
+    <p class="lb-muted loading">Loading runs…</p>
+  } @else if (visible().length === 0) {
+    <ff-empty-state data-cy-debug="emptyState" class="empty"
+                    [title]="runs.length === 0 ? 'No runs yet' : (show === 'errors' && !query ? 'No failed runs' : 'No runs match')"
+                    [description]="runs.length === 0
+                      ? 'Every time an adapter runs, Ladybug records a run here. Run an adapter (e.g. Test a Pipeline in the Frank!Console) and press Refresh.'
+                      : (show === 'errors' && !query ? 'None of the loaded runs failed.' : 'Try another search, or use Filters (Advanced) to search the whole storage.')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </ff-empty-state>
+  } @else {
+    <ul class="runs" role="list">
+      @for (run of visible(); track run.storageId; let i = $index) {
+        <li class="run" data-cy-debug="tableRow"
+            [class.opened]="run.storageId === openedStorageId"
+            [class.cursor]="i === cursor"
+            [class.failed]="run.tone === 'error'"
+            (click)="open(run, i)">
+          <input type="checkbox" class="check" data-cy-debug="selectOne"
+                 [attr.aria-label]="'Select run ' + run.storageId + ' to compare'"
+                 [checked]="run.checked" (click)="toggle(run, $event)">
+          <span class="dot" [class]="'dot dot-' + run.tone" [title]="run.status || 'No status'" aria-hidden="true"></span>
+          <button type="button" class="run-main" [attr.aria-current]="run.storageId === openedStorageId ? 'true' : null">
+            <span class="line1">
+              <span class="adapter">{{ run.adapter }}</span>
+              @if (run.tone === 'error') {
+                <span class="status-word">{{ run.status }}</span>
+              }
+              <span class="when" [title]="run.endTime">{{ run.relative }}</span>
+            </span>
+            <span class="line2 lb-muted">
+              @if (run.configuration) {
+                <span class="config">{{ run.configuration }}</span>
+              }
+              <span class="cid" [title]="'Correlation id: ' + run.correlationId">{{ short(run.correlationId) }}</span>
+              <span class="duration">{{ run.duration }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="list-foot lb-muted">
+      {{ visible().length }} of {{ runs.length }} loaded runs
+      @if (errorCount() > 0) { · {{ errorCount() }} failed }
+      <span class="keys" title="Keyboard: j/k move, Enter opens, x selects, / searches"><kbd>j</kbd><kbd>k</kbd><kbd>↵</kbd><kbd>x</kbd><kbd>/</kbd></span>
+    </p>
+  }
+</div>

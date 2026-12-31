@@ -1,5 +1,47 @@
-<div data-cy-debug="root" class="table-wrapper">
+<div data-cy-debug="root" class="table-wrapper" [class.simple]="!layout.advanced()">
+  <input [(ngModel)]="currentUploadFile" #uploadFileTable type="file" class="upload" tabindex="-1" aria-hidden="true"
+         (change)="uploadReports($event)">
   <app-filter-side-drawer [currentView]="currentView"></app-filter-side-drawer>
+  @if (!layout.advanced()) {
+    <div class="simple-head">
+      <h2 class="simple-title">Runs <span class="lb-muted simple-count" data-cy-debug="amountShown">{{ metadataCount }}</span></h2>
+      <span class="simple-actions">
+        <button ff-icon-button data-cy-debug="refresh" variant="ghost" size="sm" label="Refresh" title="Refresh (load the latest runs)" (click)="refresh()">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+        </button>
+        <button ff-icon-button variant="ghost" size="sm" label="More actions" title="More actions" ff-menu-trigger [menu]="moreMenu">
+          <i class="bi bi-three-dots" aria-hidden="true"></i>
+        </button>
+      </span>
+      <ng-template #moreMenu>
+        <div ff-menu aria-label="More actions">
+          <button ff-menu-item (triggered)="toggleFilter()"><i class="bi bi-funnel" aria-hidden="true"></i> Filter on metadata…</button>
+          <button ff-menu-item (triggered)="tableSettingsModal.open()"><i class="bi bi-gear" aria-hidden="true"></i> Settings…</button>
+          <div ff-menu-separator></div>
+          <button ff-menu-item (triggered)="downloadReports(true, true)"><i class="bi bi-download" aria-hidden="true"></i> Download selected</button>
+          <button ff-menu-item (triggered)="uploadFileTable.click()"><i class="bi bi-upload" aria-hidden="true"></i> Upload runs…</button>
+          <div ff-menu-separator></div>
+          <button ff-menu-item (triggered)="openDeleteModal()"><i class="bi bi-trash" aria-hidden="true"></i> Delete all runs…</button>
+          <div ff-menu-separator></div>
+          <button ff-menu-item (triggered)="layout.set(true)"><i class="bi bi-sliders" aria-hidden="true"></i> Switch to Advanced</button>
+        </div>
+      </ng-template>
+    </div>
+    <app-active-filters class="simple-filters" (click)="toggleFilter()"/>
+    @if (checkedStorageIds.length === 2) {
+      <div class="compare-hint">
+        <button ff-button variant="primary" size="sm" data-cy-debug="compare" (click)="compareTwoReports()">
+          <i class="bi bi-layout-split" aria-hidden="true"></i> Compare these two runs
+        </button>
+      </div>
+    } @else if (checkedStorageIds.length === 1) {
+      <p class="compare-hint lb-muted">Select one more run to compare.</p>
+    }
+    <app-run-list class="run-list"
+                  [openedStorageId]="openedStorageId"
+                  (checkedStorageIds)="onCheckedStorageIds($event)"
+                  (openRun)="openReport($event)"/>
+  } @else {
   <div class="button-row">
     <div class="button-group">
       <button ff-button data-cy-debug="refresh" variant="ghost" size="sm" title="Reload the report list (keeps filters)" (click)="refresh()">
@@ -36,8 +78,6 @@
       <button ff-icon-button data-cy-debug="upload" variant="ghost" size="sm" label="Upload reports" title="Upload reports (.ttr)" (click)="uploadFileTable.click()">
         <i class="bi bi-upload" aria-hidden="true"></i>
       </button>
-      <input [(ngModel)]="currentUploadFile" #uploadFileTable type="file" class="upload" tabindex="-1" aria-hidden="true"
-             (change)="uploadReports($event)">
     </div>
 
     <div class="button-group">
@@ -126,6 +166,7 @@
     (checkedStorageIds)= "onCheckedStorageIds($event)"
     (clickReportWithStorageId)="openReport($event)">
   </app-debug-table-grid>
+  }
 </div>
 
 <app-table-settings-modal/>

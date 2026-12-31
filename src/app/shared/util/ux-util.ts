@@ -114,3 +114,15 @@ export function describeCheckpointType(typeAsString: string | undefined | null):
     }
   }
 }
+
+/**
+ * Compacte tijd voor lijsten: "11:43:05" vandaag, anders "30 Dec 11:43". De backend geeft tijden zonder
+ * tijdzone (servertijd), dus geen "x min geleden" dat er een uur naast kan zitten.
+ */
+export function formatCompactTime(date: Date, now: Date = new Date()): string {
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  if (date.toDateString() === now.toDateString()) return time;
+  const month = date.toLocaleString('en', { month: 'short' });
+  return `${date.getDate()} ${month} ${time.slice(0, 5)}`;
+}

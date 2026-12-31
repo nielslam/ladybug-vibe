@@ -54,11 +54,6 @@
   font-size: 0.85em;
 }
 
-.relative-time {
-  margin-inline-start: 0.5em;
-  font-size: 0.85em;
-}
-
 tr.table-row:hover td {
   background-color: var(--ff-color-bg-hover);
 }
