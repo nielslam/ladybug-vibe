@@ -9,3 +9,7 @@
 .split-size {
   height: 95% !important;
 }
+
+.no-report {
+  padding-block: var(--ff-space-8, 32px);
+}

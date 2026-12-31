@@ -77,6 +77,27 @@
   font-size: var(--ff-text-size-small);
 }
 
+.status-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ff-space-2) var(--ff-space-4);
+}
+
+.run-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ff-space-2);
+  font-size: var(--ff-text-size-small);
+}
+
+.empty-state {
+  padding-block: var(--ff-space-8, 32px);
+  border: 1px dashed var(--ff-color-border-default);
+  border-radius: var(--ff-radius-md, 6px);
+}
+
 @media (max-width: 720px) {
   .test-layout {
     grid-template-columns: minmax(0, 1fr);

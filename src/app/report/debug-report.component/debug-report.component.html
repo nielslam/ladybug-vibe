@@ -5,6 +5,13 @@
     />
   </as-split-area>
   <as-split-area class="right-side" [size]="75">
+    @if (sharedStrategy.reportValueState === 'none') {
+      <ff-empty-state data-cy-debug="noReportOpen" class="no-report"
+                      title="No report opened"
+                      description="Click a report in the list above (or use j/k and Enter) to see its checkpoints. The tree on the left shows how the message went through the adapter; click a node for its input, output and metadata.">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h6v6H3z"/><path d="M15 15h6v6h-6z"/><path d="M6 9v6a3 3 0 0 0 3 3h6"/></svg>
+      </ff-empty-state>
+    }
     @if (sharedStrategy.reportValueState === 'report') {
       <app-report-value
         [height]="monacoEditorHeight"

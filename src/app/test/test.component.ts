@@ -25,7 +25,17 @@ import { SettingsService } from '../shared/services/settings.service';
 import { ClientSettingsService } from '../shared/services/client.settings.service';
 import { Router } from '@angular/router';
 import { CompareData } from '../compare/compare-data';
-import { FfButton, FfIconButton, FfTextInput, FfToolbar, FfToolbarSeparator, FfTooltip } from '@frankframework/ui-angular';
+import {
+  FfButton,
+  FfEmptyState,
+  FfIconButton,
+  FfTag,
+  FfTextInput,
+  FfToolbar,
+  FfToolbarSeparator,
+  FfTooltip,
+} from '@frankframework/ui-angular';
+import { RunSummary, summarizeRuns } from '../shared/util/ux-util';
 
 export const updatePathActionConst = ['move', 'copy'] as const;
 export type UpdatePathAction = (typeof updatePathActionConst)[number];
@@ -50,6 +60,8 @@ export type UpdatePathAction = (typeof updatePathActionConst)[number];
     FfToolbar,
     FfToolbarSeparator,
     FfTooltip,
+    FfTag,
+    FfEmptyState,
   ],
 })
 export class TestComponent implements OnInit, OnDestroy {
@@ -88,6 +100,10 @@ export class TestComponent implements OnInit, OnDestroy {
 
   constructor() {
     this.settingsService.init();
+  }
+
+  protected getRunSummary(): RunSummary {
+    return summarizeRuns(this.filteredReports);
   }
 
   ngOnInit(): void {

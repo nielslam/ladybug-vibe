@@ -75,7 +75,7 @@
     </div>
 
     <form class="move-form" (ngSubmit)="updatePath()">
-      <label class="move-label" for="moveToInput">Move/Copy to:</label>
+      <label class="move-label" for="moveToInput" title="Folder path, e.g. /regression/orders/. Applies to the selected tests.">Move/Copy selected to folder:</label>
       <input ff-input #moveToInput type="text" id="moveToInput" name="filter" class="move-input"
              [ngModel]="currentFilter"/>
       <button ff-button type="submit" variant="secondary" size="sm" (click)="setUpdatePathAction('move')">Move</button>
@@ -85,9 +85,41 @@
       </button>
     </form>
 
-    <p class="generator-status lb-muted">Generator is {{ this.settingsService.isGeneratorEnabled() ? 'enabled' : 'disabled' }}</p>
+    <div class="status-line">
+      <p class="generator-status lb-muted"
+         title="The report generator creates a Debug report each time an adapter runs; it must be on to run tests">
+        Report generator is {{ this.settingsService.isGeneratorEnabled() ? 'enabled' : 'disabled' }}
+      </p>
+      @if (!loading && filteredReports.length > 0) {
+        @if (getRunSummary(); as summary) {
+          <div class="run-summary" data-cy-test="runSummary" role="status" aria-live="polite">
+            @if (summary.passed + summary.failed === 0) {
+              <span class="lb-muted">{{ summary.total }} {{ summary.total === 1 ? 'test' : 'tests' }} · select tests and press Run to compare them with the saved result</span>
+            } @else {
+              <ff-tag tone="success" data-cy-test="summaryPassed"><i class="bi bi-check-lg" aria-hidden="true"></i> {{ summary.passed }} passed</ff-tag>
+              <ff-tag [tone]="summary.failed > 0 ? 'error' : 'neutral'" data-cy-test="summaryFailed"><i class="bi bi-x-lg" aria-hidden="true"></i> {{ summary.failed }} failed</ff-tag>
+              @if (summary.notRun > 0) {
+                <ff-tag tone="neutral">{{ summary.notRun }} not run</ff-tag>
+              }
+              @if (summary.failed > 0) {
+                <span class="lb-muted">Use Compare on a failed test to see the differences, or Replace to accept the new result.</span>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
     @if (loading) {
       <app-loading-spinner/>
+    } @else if (filteredReports.length === 0) {
+      <ff-empty-state data-cy-test="emptyState" class="empty-state"
+                      [title]="currentFilter ? 'No tests in this folder' : 'No tests yet'"
+                      description="A test is a saved Debug report. Open a report in the Debug tab, choose a stub strategy and press Save as test. You can also upload a zip with tests.">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <button ff-button variant="secondary" size="sm" (click)="uploadFileTest.click()">
+          <i class="bi bi-upload" aria-hidden="true"></i> Upload tests
+        </button>
+      </ff-empty-state>
     } @else {
       <app-test-table
         [reports]="filteredReports" [currentFilter]="currentFilter"

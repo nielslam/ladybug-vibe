@@ -13,3 +13,21 @@
   border: 1px solid var(--ff-color-border-default);
   border-radius: var(--ff-radius-md);
 }
+
+.checkpoint-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ff-space-1) var(--ff-space-3);
+  padding-block-end: var(--ff-space-1);
+  border-bottom: 1px solid var(--ff-color-border-default);
+}
+
+.checkpoint-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.checkpoint-meta {
+  font-size: 0.8125rem;
+}
