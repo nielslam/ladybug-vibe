@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, Subscription } from 'rxjs';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -24,6 +24,7 @@ import { ErrorHandling } from '../../shared/classes/error-handling.service';
       transition(':leave', animate('300ms ease-out', style({ transform: 'translateX(100%)' }))),
     ]),
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatAutocompleteModule, FormsModule, TitleCasePipe, ShortenedTableHeaderPipe],
 })
 export class FilterSideDrawerComponent implements OnDestroy, OnInit {

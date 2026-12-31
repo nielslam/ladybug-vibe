@@ -1,5 +1,5 @@
-@import 'node_modules/bootstrap/dist/css/bootstrap.min.css';
-@import 'node_modules/bootstrap-icons/font/bootstrap-icons.css';
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
 
 * {
   --bs-table-bg: rgb(195, 230, 203);

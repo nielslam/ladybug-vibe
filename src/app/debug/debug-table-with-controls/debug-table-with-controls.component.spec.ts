@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DebugTableWithControlsComponent } from './debug-table-with-controls.component';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { View } from '../../shared/interfaces/view';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { Subject } from 'rxjs';
 
 describe('DebugTableWithControlsComponent', () => {
@@ -13,7 +13,7 @@ describe('DebugTableWithControlsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DebugTableWithControlsComponent],
-      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()],
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()],
     }).compileComponents();
   });
 

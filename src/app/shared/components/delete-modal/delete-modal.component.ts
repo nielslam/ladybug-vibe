@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { TestListItem } from '../../interfaces/test-list-item';
 
@@ -7,6 +7,7 @@ import { TestListItem } from '../../interfaces/test-list-item';
   standalone: true,
   imports: [],
   templateUrl: './delete-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './delete-modal.component.css',
 })
 export class DeleteModalComponent {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 import { Clipboard } from '@angular/cdk/clipboard';
@@ -8,6 +8,7 @@ import { CopyTooltipDirective } from './copy-tooltip.directive';
 @Component({
   template: ` <button [appCopyTooltip]="value">Click me</button>`,
   imports: [MatTooltipModule, CopyTooltipDirective],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [Clipboard],
 })
 class TestComponent {

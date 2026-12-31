@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnDestroy, OnInit, output, ViewChild } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { ClientSettingsService } from '../../shared/services/client.settings.service';
 import { MonacoEditorComponent } from '../../monaco-editor/monaco-editor.component';
@@ -28,6 +28,7 @@ import { HierarchicalCheckpoint } from '../../shared/interfaces/hierarchical-rep
     MessagecontextTableComponent,
   ],
   templateUrl: './checkpoint-value.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './checkpoint-value.component.css',
 })
 export class CheckpointValueComponent implements OnInit, OnDestroy {

@@ -4,7 +4,7 @@ import { ReportComponent } from './report.component';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { routes } from '../app-routing.module';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 
 describe('ReportComponent', () => {
@@ -15,7 +15,7 @@ describe('ReportComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ReportComponent, RouterTestingModule.withRoutes(routes)],
       providers: [
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting(),
         {
           provide: ActivatedRoute,

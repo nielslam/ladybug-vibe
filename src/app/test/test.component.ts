@@ -1,4 +1,4 @@
-import { Component, inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, NgZone, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HttpService } from '../shared/services/http.service';
 import { CloneModalComponent } from './clone-modal/clone-modal.component';
 import { TestResult } from '../shared/interfaces/test-result';
@@ -34,6 +34,7 @@ export type UpdatePathAction = (typeof updatePathActionConst)[number];
   templateUrl: './test.component.html',
   styleUrls: ['./test.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TestFolderTreeComponent,
     ReactiveFormsModule,

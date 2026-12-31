@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CopyTooltipDirective } from 'src/app/shared/directives/copy-tooltip.directive';
 import { HierarchicalReport } from 'src/app/shared/interfaces/hierarchical-report';
 
@@ -6,6 +6,7 @@ import { HierarchicalReport } from 'src/app/shared/interfaces/hierarchical-repor
   selector: 'app-report-metadata-table2',
   imports: [CopyTooltipDirective],
   templateUrl: './report-metadata-table.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-metadata-table.css',
 })
 export class ReportMetadataTable {

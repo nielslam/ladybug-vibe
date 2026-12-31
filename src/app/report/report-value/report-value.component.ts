@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, Input, NgZone, OnDestroy, OnInit, output, ViewChild } from '@angular/core';
+import {
+  Component,
+  inject,
+  Input,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MonacoEditorComponent } from '../../monaco-editor/monaco-editor.component';
 import { AngularSplitModule } from 'angular-split';
@@ -44,6 +54,7 @@ const MIN_MONACO_EDITOR_HEIGHT = 100;
     ReportMetadataTable,
   ],
   templateUrl: './report-value.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-value.component.css',
 })
 export class ReportValueComponent implements OnInit, OnDestroy {

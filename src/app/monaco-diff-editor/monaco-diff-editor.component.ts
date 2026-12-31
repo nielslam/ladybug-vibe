@@ -1,6 +1,15 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="../../../node_modules/monaco-editor/monaco.d.ts" />
-import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  Input,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { first, Observable, ReplaySubject, Subscription } from 'rxjs';
 
 export interface DiffEditorModel {
@@ -22,6 +31,7 @@ type AMDRequire = {
   selector: 'app-monaco-diff-editor',
   imports: [],
   templateUrl: './monaco-diff-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './monaco-diff-editor.component.css',
 })
 export class MonacoDiffEditor implements OnInit, AfterViewInit, OnDestroy {

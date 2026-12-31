@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReportButtons, ReportButtonsState } from './report-buttons';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { TestResult } from 'src/app/shared/interfaces/test-result';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { AppVariablesService } from '../../shared/services/app.variables.service';
 
@@ -14,7 +14,11 @@ describe('ReportButtons', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [AppVariablesService, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()],
+      providers: [
+        AppVariablesService,
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+      ],
       imports: [ReportButtons],
     }).compileComponents();
 

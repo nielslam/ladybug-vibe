@@ -5,33 +5,35 @@
       <div class="filter-input-container">
         @for (column of userFilterableColumns; track column.name) {
           <div class="input-container">
-            <label data-cy-debug="filterLabel" class="metadata-input-label">{{ column.label | shortenedTableHeader | titlecase }}</label>
+            <label data-cy-debug="filterLabel" class="metadata-input-label">{{
+              column.label | shortenedTableHeader | titlecase
+            }}</label>
             <div class="metadata-input-container input-group">
               <input
                 class="form-control"
                 type="text"
                 data-cy-debug="tableFilter"
-                [title]="toolTipSuggestions?.get(column.name)"
+                [title]="$safeNavigationMigration(toolTipSuggestions?.get(column.name))"
                 [matAutocomplete]="auto"
                 [ngModel]="filterService.userFiltersBeingEdited[column.name]"
-                (ngModelChange)="filterService.updateFilter($event, column.name)">
+                (ngModelChange)="filterService.updateFilter($event, column.name)"
+              />
               <div class="input-group-append input-group-append">
                 <button
                   class="btn btn-sm btn-danger button-clear-text input-group-text"
                   data-cy-debug="filterClearButton"
-                  (click)="filterService.removeFilter(column.name)">
+                  (click)="filterService.removeFilter(column.name)"
+                >
                   Clear
                 </button>
               </div>
             </div>
             <mat-autocomplete
               #auto="matAutocomplete"
-              (optionSelected)="filterService.updateFilter($event.option.value, column.name)">
+              (optionSelected)="filterService.updateFilter($event.option.value, column.name)"
+            >
               @for (option of userFilterChoices.get(column.name); track option) {
-                <mat-option
-                  class="filter-option"
-                  data-cy-debug="matAutocompleteOption"
-                  [value]="option">
+                <mat-option class="filter-option" data-cy-debug="matAutocompleteOption" [value]="option">
                   {{ option }}
                 </mat-option>
               }
@@ -40,13 +42,18 @@
         }
       </div>
       <div class="btn-container">
-        <button class="close-filter-btn btn btn-info" data-cy-debug="close-filter-btn" (click)="filterService.shouldShowFilterDrawer = false">
+        <button
+          class="close-filter-btn btn btn-info"
+          data-cy-debug="close-filter-btn"
+          (click)="filterService.shouldShowFilterDrawer = false"
+        >
           Close
         </button>
         <button
           class="clear-filter-btn btn btn-info"
           data-cy-debug="clear-filter-btn"
-          (click)="filterService.resetFilters()">
+          (click)="filterService.resetFilters()"
+        >
           {{ filterService.urlFilters.length === 0 ? 'Clear' : 'Reset' }}
         </button>
       </div>

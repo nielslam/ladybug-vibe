@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, inject, ViewChild, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  ViewChild,
+  OnInit,
+  AfterViewInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AngularSplitModule, SplitComponent } from 'angular-split';
 import { TabService } from '../shared/services/tab.service';
@@ -20,6 +29,7 @@ const MIN_HEIGHT = 20;
   imports: [AngularSplitModule, DebugTreeComponent, ReportValueComponent, CheckpointValueComponent],
   templateUrl: './report.component.html',
   styleUrl: './report.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ReportSharedStrategy],
 })
 export class ReportComponent implements ReportComponentCallback, OnInit, AfterViewInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, inject, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, inject, Output, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ReportDifference } from '../../shared/interfaces/report-difference';
 import { Subject } from 'rxjs';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
@@ -11,6 +11,7 @@ export type ChangesAction = (typeof changesActionConst)[number];
   selector: 'app-difference-modal',
   standalone: true,
   templateUrl: './difference-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './difference-modal.component.css',
 })
 export class DifferenceModalComponent {

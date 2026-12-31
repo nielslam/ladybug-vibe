@@ -1,4 +1,4 @@
-import { Component, inject, Input, NgZone, OnDestroy, OnInit, output } from '@angular/core';
+import { Component, inject, Input, NgZone, OnDestroy, OnInit, output, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { StubStrategy } from '../../shared/enums/stub-strategy';
 import { FormsModule } from '@angular/forms';
@@ -39,6 +39,7 @@ export interface DownloadOptions {
     BooleanToStringPipe,
   ],
   templateUrl: './report-buttons.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-buttons.css',
 })
 export class ReportButtons implements OnInit, OnDestroy {

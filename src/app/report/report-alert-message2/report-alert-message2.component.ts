@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 export interface NodeValueLabels {
   isEdited: boolean;
@@ -18,6 +18,7 @@ export interface NodeValueLabels {
   selector: 'app-report-alert-message2',
   standalone: true,
   templateUrl: './report-alert-message2.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-alert-message2.component.css',
 })
 export class ReportAlertMessage2Component {

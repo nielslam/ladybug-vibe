@@ -4,7 +4,7 @@ import { DebugReportComponent } from './debug-report.component';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { routes } from '../../app-routing.module';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
 describe('DebugReportComponent', () => {
   let component: DebugReportComponent;
@@ -13,7 +13,7 @@ describe('DebugReportComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DebugReportComponent, RouterTestingModule.withRoutes(routes)],
-      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()],
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DebugReportComponent);

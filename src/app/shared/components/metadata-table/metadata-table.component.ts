@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ClipboardModule } from '@angular/cdk/clipboard';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { CopyTooltipDirective } from '../../directives/copy-tooltip.directive';
@@ -14,6 +14,7 @@ import { ReportUtil as ReportUtility } from '../../util/report-util';
   templateUrl: './metadata-table.component.html',
   styleUrls: ['./metadata-table.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ClipboardModule, MatTooltipModule, CopyTooltipDirective],
 })
 export class MetadataTableComponent {

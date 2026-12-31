@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-overwrite-transformation-modal',
   standalone: true,
   templateUrl: './overwrite-transformation-modal.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './overwrite-transformation-modal.component.css',
 })
 export class OverwriteTransformationComponent {

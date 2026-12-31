@@ -1,4 +1,4 @@
-import { Component, Output, ViewChild } from '@angular/core';
+import { Component, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { SimpleFileTreeUtil as SimpleFileTreeUtility } from '../../shared/util/simple-file-tree-util';
 import { CreateTreeItem, FileTreeOptions, NgSimpleFileTree } from 'ng-simple-file-tree';
@@ -9,6 +9,7 @@ import { TestListItem } from '../../shared/interfaces/test-list-item';
   imports: [NgSimpleFileTree],
   selector: 'app-test-folder-tree',
   templateUrl: './test-folder-tree.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './test-folder-tree.component.css',
 })
 export class TestFolderTreeComponent {

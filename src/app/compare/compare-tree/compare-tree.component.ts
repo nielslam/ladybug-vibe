@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Report } from '../../shared/interfaces/report';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -26,6 +26,7 @@ export type TreeSide = (typeof treeSideConst)[number];
   selector: 'app-compare-tree',
   templateUrl: './compare-tree.component.html',
   styleUrls: ['./compare-tree.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ReactiveFormsModule, FormsModule, NgSimpleFileTree],
 })
 export class CompareTreeComponent {

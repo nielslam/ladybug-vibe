@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ReportUtil as ReportUtility } from '../../shared/util/report-util';
 import { Report } from '../../shared/interfaces/report';
 import { Checkpoint } from '../../shared/interfaces/checkpoint';
@@ -8,6 +8,7 @@ import { Checkpoint } from '../../shared/interfaces/checkpoint';
   selector: 'app-report-alert-message',
   standalone: true,
   templateUrl: './report-alert-message.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-alert-message.component.css',
 })
 export class ReportAlertMessageComponent implements OnChanges {

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, inject, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CompareTreeComponent } from './compare-tree/compare-tree.component';
 import { CompareData } from './compare-data';
 import { TabService } from '../shared/services/tab.service';
@@ -29,6 +29,7 @@ import { KEY_DEBUG } from '../shared/interfaces/tab';
   templateUrl: './compare.component.html',
   styleUrls: ['./compare.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CompareTreeComponent,
     MetadataTableComponent,

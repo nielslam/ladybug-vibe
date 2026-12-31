@@ -31,7 +31,7 @@ import {
   MatRowDef,
   MatTable,
 } from '@angular/material/table';
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ClientSettingsService } from 'src/app/shared/services/client.settings.service';
 import { HierarchicalReport } from 'src/app/shared/interfaces/hierarchical-report';
 import { Router } from '@angular/router';
@@ -52,7 +52,6 @@ import { CompareData } from '../../compare/compare-data';
     MatHeaderRowDef,
     MatRow,
     MatRowDef,
-    NgIf,
     NgClass,
   ],
   templateUrl: './test-table.component.html',

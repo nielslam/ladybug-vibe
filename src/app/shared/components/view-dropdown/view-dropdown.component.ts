@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { View } from '../../interfaces/view';
 import { Subject } from 'rxjs';
 
@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
   selector: 'app-view-dropdown',
   standalone: true,
   templateUrl: './view-dropdown.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './view-dropdown.component.css',
 })
 export class ViewDropdownComponent implements OnChanges {

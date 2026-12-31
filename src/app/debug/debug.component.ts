@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ToastService } from '../shared/services/toast.service';
 import { HttpService } from '../shared/services/http.service';
 import { View } from '../shared/interfaces/view';
@@ -16,6 +16,7 @@ import { DebugTableWithControlsComponent } from './debug-table-with-controls/deb
   templateUrl: './debug.component.html',
   styleUrls: ['./debug.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DebugTableWithControlsComponent, DebugReportComponent],
 })
 export class DebugComponent implements OnInit {

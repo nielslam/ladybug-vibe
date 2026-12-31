@@ -7,6 +7,7 @@ import {
   OnDestroy,
   Output,
   EventEmitter,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { AngularSplitModule, SplitComponent } from 'angular-split';
@@ -25,6 +26,7 @@ const MARGIN = 50;
   imports: [AngularSplitModule, DebugTreeComponent, ReportValueComponent, CheckpointValueComponent],
   templateUrl: './debug-report.component.html',
   styleUrl: './debug-report.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ReportSharedStrategy],
 })
 export class DebugReportComponent implements ReportComponentCallback, OnInit, OnDestroy {

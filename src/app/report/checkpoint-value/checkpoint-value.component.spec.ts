@@ -5,7 +5,7 @@ import { Observable, Subject, Subscription } from 'rxjs';
 import { StubStrategy } from '../../shared/enums/stub-strategy';
 import { ReportButtonsState } from '../report-buttons/report-buttons';
 import { TestResult } from '../../shared/interfaces/test-result';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { HierarchicalCheckpoint, HierarchicalReport } from '../../shared/interfaces/hierarchical-report';
 
@@ -21,7 +21,7 @@ describe('CheckpointValue', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()],
+      providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting()],
       imports: [CheckpointValueComponent],
     }).compileComponents();
 

@@ -1,4 +1,4 @@
-import { enableProdMode, importProvidersFrom } from '@angular/core';
+import { enableProdMode, importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
 
 import { environment } from './environments/environment';
 import { AppComponent } from './app/app.component';
@@ -8,7 +8,7 @@ import { AngularSplitModule } from 'angular-split';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSortModule } from '@angular/material/sort';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { AppRouteReuseStrategy, AppRoutingModule } from './app/app-routing.module';
@@ -23,6 +23,7 @@ if (environment.production) {
 function main(): void {
   bootstrapApplication(AppComponent, {
     providers: [
+      provideZoneChangeDetection(),
       {
         provide: RouteReuseStrategy,
         useClass: AppRouteReuseStrategy,
@@ -42,7 +43,7 @@ function main(): void {
         ActivatedRouteSnapshot,
       ),
       provideAnimations(),
-      provideHttpClient(withInterceptorsFromDi()),
+      provideHttpClient(withXhr(), withInterceptorsFromDi()),
     ],
   }).catch((error) => console.error(error));
 }

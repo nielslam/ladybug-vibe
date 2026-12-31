@@ -1,6 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { HelperService } from '../../shared/services/helper.service';
 import { HttpService } from '../../shared/services/http.service';
 import { TableSettingsModalComponent } from '../table-settings-modal/table-settings-modal.component';
@@ -38,6 +48,7 @@ import { FilterSideDrawerComponent } from '../filter-side-drawer/filter-side-dra
   templateUrl: './debug-table-with-controls.component.html',
   styleUrls: ['./debug-table-with-controls.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FilterSideDrawerComponent,
     NgbDropdown,

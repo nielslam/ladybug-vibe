@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DictionaryPipe } from '../../shared/pipes/dictionary.pipe';
 import { NgClass, TitleCasePipe } from '@angular/common';
 import { catchError, Subscription } from 'rxjs';
@@ -11,6 +11,7 @@ import { ShortenedTableHeaderPipe } from '../../shared/pipes/shortened-table-hea
   templateUrl: './active-filters.component.html',
   styleUrls: ['./active-filters.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [NgClass, TitleCasePipe, ShortenedTableHeaderPipe, DictionaryPipe],
 })
 export class ActiveFiltersComponent implements OnInit, OnDestroy {
