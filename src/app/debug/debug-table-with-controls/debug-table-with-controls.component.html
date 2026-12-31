@@ -2,17 +2,18 @@
   <app-filter-side-drawer [currentView]="currentView"></app-filter-side-drawer>
   <div class="button-row">
     <div class="button-group">
-      <button ff-icon-button data-cy-debug="refresh" variant="ghost" size="sm" label="Refresh" title="Refresh" (click)="refresh()">
-        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+      <button ff-button data-cy-debug="refresh" variant="ghost" size="sm" title="Reload the report list (keeps filters)" (click)="refresh()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh
       </button>
-      <button ff-icon-button data-cy-debug="openSettings" variant="ghost" size="sm" label="Settings" title="Settings"
+      <button ff-button data-cy-debug="filter" variant="ghost" size="sm" title="Filter on metadata in the whole storage"
+              [attr.aria-pressed]="filterService.shouldShowFilterDrawer" (click)="toggleFilter()">
+        <i class="bi bi-funnel" aria-hidden="true"></i> Filters
+      </button>
+      <button ff-button data-cy-debug="openSettings" variant="ghost" size="sm" title="Table, report generator and transformation settings"
               (click)="tableSettingsModal.open()">
-        <i class="bi bi-gear" aria-hidden="true"></i>
+        <i class="bi bi-gear" aria-hidden="true"></i> Settings
       </button>
-      <button ff-icon-button data-cy-debug="filter" variant="ghost" size="sm" label="Filter" title="Filter" (click)="toggleFilter()">
-        <i class="bi bi-funnel" aria-hidden="true"></i>
-      </button>
-      <button ff-button variant="secondary" size="sm" data-cy-debug="download" title="Download" aria-label="Download"
+      <button ff-button variant="secondary" size="sm" data-cy-debug="download" title="Download selected reports (or all shown)" aria-label="Download"
               ff-menu-trigger [menu]="downloadMenu">
         <i class="bi bi-download" aria-hidden="true"></i><i class="bi bi-chevron-down caret" aria-hidden="true"></i>
       </button>
@@ -32,7 +33,7 @@
           <button ff-menu-item (triggered)="downloadReportsAsCsv()">CSV summary only (empty reports included)</button>
         </div>
       </ng-template>
-      <button ff-icon-button data-cy-debug="upload" variant="ghost" size="sm" label="Upload" title="Upload" (click)="uploadFileTable.click()">
+      <button ff-icon-button data-cy-debug="upload" variant="ghost" size="sm" label="Upload reports" title="Upload reports (.ttr)" (click)="uploadFileTable.click()">
         <i class="bi bi-upload" aria-hidden="true"></i>
       </button>
       <input [(ngModel)]="currentUploadFile" #uploadFileTable type="file" class="upload" tabindex="-1" aria-hidden="true"
@@ -43,19 +44,18 @@
       <button ff-button variant="secondary" size="sm" data-cy-debug="openSelected" title="Open Selected Reports" (click)="openSelected()">
         Open Selected
       </button>
-      @switch (checkedStorageIds.length) {
-        @case (1) {
-          <button ff-button variant="secondary" size="sm" data-cy-debug="openReportTab" title="Open In New Tab"
-                  (click)="openReportInTab()">
-            Open In New Tab
-          </button>
-        }
-        @case (2) {
-          <button ff-button variant="secondary" size="sm" data-cy-debug="compare" title="Compare" (click)="compareTwoReports()">
-            Compare
-          </button>
-        }
+      @if (checkedStorageIds.length === 1) {
+        <button ff-button variant="secondary" size="sm" data-cy-debug="openReportTab" title="Open In New Tab"
+                (click)="openReportInTab()">
+          Open In New Tab
+        </button>
       }
+      <button ff-button variant="secondary" size="sm" data-cy-debug="compare"
+              [disabled]="checkedStorageIds.length !== 2"
+              [title]="checkedStorageIds.length === 2 ? 'Compare the two selected reports' : 'Select exactly two reports to compare them'"
+              (click)="compareTwoReports()">
+        <i class="bi bi-layout-split" aria-hidden="true"></i> Compare
+      </button>
       @if (checkedStorageIds.length > 0 && appVariablesService.getVariable('customReportActionButtonText') !== null) {
         <button ff-button variant="secondary" size="sm" data-cy-test="customReportAction"
                 [title]="appVariablesService.getVariable('customReportActionButtonText')"
@@ -75,7 +75,7 @@
     </div>
 
     <div class="button-group">
-      <label class="limit-field" title="Maximum number of reports shown">
+      <label class="limit-field" [title]="'Show at most this many of the ' + metadataCount + ' reports in storage (Enter to apply)'">
         <span class="sr-only">Maximum number of reports shown</span>
         <input ff-input data-cy-debug="displayAmount" type="number" min="1" class="number-input"
                [ngModel]="displayAmount" (keydown.enter)="changeTableLimit($event)"
@@ -84,7 +84,8 @@
       </label>
 
       @if (views !== undefined && currentView !== undefined) {
-        <app-view-dropdown [currentView]="currentView" [views]="views" (viewChanged)="changeView($event)"/>
+        <app-view-dropdown [currentView]="currentView" [views]="views" (viewChanged)="changeView($event)"
+                           title="View: which checkpoints a report shows. White box shows every checkpoint; Gray box leaves out internal pipes and keeps incoming/outgoing messages and senders."/>
       }
     </div>
 

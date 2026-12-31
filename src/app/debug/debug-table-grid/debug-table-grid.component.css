@@ -41,35 +41,106 @@
   cursor: pointer;
 }
 
-/* Statuskleur per rij; component-CSS staat buiten de lagen en wint dus van de celstijl van de library. */
-.statusSuccess {
-  background-color: var(--lb-status-success-bg);
-  color: var(--lb-status-success-fg);
+/*
+ * Status: geen gekleurde rijen meer (fouten vielen weg in een zee van groen), maar een statustag in de
+ * Status-kolom en een rode rand links bij fouten. De klassen statusSuccess/statusError/statusNull blijven
+ * op rij en cellen staan (specs, Cypress).
+ */
+.statusError.checkbox-cell {
+  box-shadow: inset 3px 0 0 var(--ff-color-status-error-solid);
 }
 
-.statusError {
-  background-color: var(--lb-status-error-bg);
-  color: var(--lb-status-error-fg);
+.status-tag {
+  font-size: 0.85em;
 }
 
-.statusNull {
-  background-color: var(--lb-status-null-bg);
-  color: var(--lb-status-null-fg);
+.relative-time {
+  margin-inline-start: 0.5em;
+  font-size: 0.85em;
 }
 
-td.highlight:first-child {
-  box-shadow: inset 3px 0 0 var(--ff-color-accent-brand), inset 0 1px 0 var(--ff-color-border-strong), inset 0 -1px 0 var(--ff-color-border-strong);
+tr.table-row:hover td {
+  background-color: var(--ff-color-bg-hover);
 }
 
+/* Rij onder de toetsenbordcursor (j/k). */
+tr.table-row.cursor td {
+  background-color: var(--ff-color-bg-subtle);
+}
+
+tr.table-row.cursor td:first-child {
+  box-shadow: inset 3px 0 0 var(--ff-color-border-strong);
+}
+
+/* Geopend rapport: gele rand links + lijn boven/onder; wint van fout- en cursorrand. */
 td.highlight {
+  background-color: var(--lb-highlight-bg);
   box-shadow: inset 0 1px 0 var(--ff-color-border-strong), inset 0 -1px 0 var(--ff-color-border-strong);
   font-weight: 600;
 }
 
-tr.table-row:hover td {
-  filter: brightness(0.94);
+tr.table-row td.highlight:first-child {
+  box-shadow: inset 3px 0 0 var(--ff-color-accent-brand), inset 0 1px 0 var(--ff-color-border-strong), inset 0 -1px 0 var(--ff-color-border-strong);
 }
 
-:host-context([data-theme='dark']) tr.table-row:hover td {
-  filter: brightness(1.2);
+.grid-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-space-3, 12px);
+  flex-wrap: wrap;
+  margin-block-end: var(--ff-space-2, 8px);
+}
+
+.quick-search {
+  position: relative;
+  flex: 0 1 26rem;
+  min-width: 12rem;
+}
+
+.quick-search-icon {
+  position: absolute;
+  inset-inline-start: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ff-color-text-secondary);
+  pointer-events: none;
+}
+
+.quick-search-input {
+  width: 100%;
+  padding-inline-start: 2rem;
+}
+
+.grid-count {
+  font-size: 0.875rem;
+}
+
+.shortcut-hint {
+  margin-inline-start: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  color: var(--ff-color-text-secondary);
+}
+
+.shortcut-hint:hover {
+  color: var(--ff-color-text-primary);
+}
+
+.empty-state {
+  padding-block: var(--ff-space-6, 24px);
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--ff-space-2, 8px) var(--ff-space-4, 16px);
+  margin: 0;
+}
+
+.shortcut-list dd {
+  margin: 0;
 }

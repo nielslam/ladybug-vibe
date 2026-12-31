@@ -109,6 +109,60 @@ describe('DebugTableGridComponent', () => {
     checkStatuses(['statusSuccess', 'statusSuccess', 'statusError']);
   });
 
+  describe('Quick search, status tag and keyboard', () => {
+    beforeEach(() => {
+      component.setTableData({
+        columns: [
+          { name: 'storageId', label: 'Storage Id', userFilterable: true },
+          { name: 'name', label: 'Name', userFilterable: true },
+          { name: 'status', label: 'Status', userFilterable: true },
+        ],
+        numericMetadataNames: new Set<string>(['storageId']),
+        rows: [
+          { storageId: '1', name: 'Pipeline OrderProcessor', status: 'Success' },
+          { storageId: '2', name: 'Pipeline ScheduledPing', status: 'Error' },
+        ],
+      });
+      fixture.detectChanges();
+    });
+
+    function type(text: string): void {
+      const input = fixture.debugElement.query(By.css('[data-cy-debug="quickSearch"]')).nativeElement as HTMLInputElement;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    }
+
+    it('filters the loaded rows and shows an empty state when nothing matches', () => {
+      type('ping');
+      checkColumn(['Pipeline ScheduledPing'], 2, 4);
+      type('nothing-like-this');
+      expect(fixture.debugElement.queryAll(By.css('[data-cy-debug="tableRow"]')).length).toBe(0);
+      expect(fixture.debugElement.query(By.css('[data-cy-debug="emptyState"]'))).toBeTruthy();
+      type('');
+      expect(fixture.debugElement.queryAll(By.css('[data-cy-debug="tableRow"]')).length).toBe(2);
+    });
+
+    it('shows the status as a tag with a tone', () => {
+      const tags = fixture.debugElement.queryAll(By.css('ff-tag.status-tag'));
+      expect(tags.map((t) => t.nativeElement.textContent.trim())).toEqual(['Success', 'Error']);
+    });
+
+    it('j moves the cursor and Enter opens the report', () => {
+      const openSpy = spyOn(component.clickReportWithStorageId, 'emit');
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true }));
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true }));
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(openSpy).toHaveBeenCalledWith(2);
+    });
+
+    it('x selects the row under the cursor', () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true }));
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
+      expect(checkedStorageIdsSpy!.calls.mostRecent().args[0]).toEqual(['1']);
+    });
+  });
+
   describe('Check / uncheck', () => {
     beforeEach(() => {
       const tableData: TableData = {

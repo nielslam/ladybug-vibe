@@ -113,7 +113,7 @@ export class DebugTableWithControlsComponent implements OnInit, OnDestroy {
   private clientSettingsService = inject(ClientSettingsService);
   private toastService = inject(ToastService);
   private tabService = inject(TabService);
-  private filterService = inject(FilterService);
+  protected filterService = inject(FilterService);
   private errorHandler = inject(ErrorHandling);
   private debugTab = inject(DebugTabService);
 

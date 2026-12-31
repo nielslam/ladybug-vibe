@@ -1,4 +1,25 @@
 @if (dataLoaded && data) {
+  <div class="grid-toolbar">
+    <span class="quick-search">
+      <i class="bi bi-search quick-search-icon" aria-hidden="true"></i>
+      <input ff-input #quickSearchInput type="search" data-cy-debug="quickSearch" class="quick-search-input"
+             placeholder="Search name, correlation id, status…" aria-label="Search in the loaded reports"
+             aria-keyshortcuts="/"
+             [value]="quickFilterText" (input)="onQuickFilter($any($event.target).value)"
+             (keydown.escape)="onQuickFilter(''); quickSearchInput.blur()"/>
+    </span>
+    <span class="grid-count lb-muted" data-cy-debug="quickSearchCount" aria-live="polite">
+      @if (quickFilterText) {
+        {{ getVisibleRows().length }} of {{ data.rows.length }} shown
+      } @else {
+        {{ data.rows.length }} {{ data.rows.length === 1 ? 'report' : 'reports' }}
+      }
+    </span>
+    <button type="button" class="shortcut-hint lb-muted" data-cy-debug="shortcutsHelp" title="Keyboard shortcuts (?)"
+            (click)="shortcutsOpen = true">
+      <kbd ff-kbd>?</kbd> shortcuts
+    </button>
+  </div>
   <div data-cy-debug="table" class="table-container">
     <table ff-table dense class="debug-table">
       <thead>
@@ -27,10 +48,11 @@
         </tr>
       </thead>
       <tbody>
-        @for (row of getSortedRows(); track row; let rowIndex = $index) {
+        @for (row of getVisibleRows(); track row; let rowIndex = $index) {
           <tr ff-row data-cy-debug="tableRow"
               [attr.data-cy-record-table-index]="rowIndex"
-              [class]="'table-row ' + getStatusOrHighlightClass(row)"
+              [attr.aria-current]="rowIndex === cursorIndex ? 'true' : null"
+              [class]="'table-row ' + getStatusOrHighlightClass(row) + (rowIndex === cursorIndex ? ' cursor' : '')"
               [style.font-size]="fontSize">
             <td ff-cell [class]="'checkbox-cell ' + getStatusOrHighlightClass(row)" [style.padding-block]="tableSpacing">
               <input type="checkbox" data-cy-debug="selectOne" class="row-checkbox"
@@ -42,16 +64,55 @@
               <td ff-cell
                   [class]="'table-cell ' + getStatusOrHighlightClass(row)"
                   [style.padding-block]="tableSpacing"
-                  [title]="column.label"
-                  (click)="clickReportWithStorageId.emit(+row.fields['storageId'])">
-                {{ getMetadata(row, column.name) | tableCellShortener }}
+                  [title]="getCellTitle(row, column)"
+                  (click)="openRow(rowIndex)">
+                @switch (getCellKind(column.name)) {
+                  @case ('status') {
+                    <ff-tag class="status-tag" [tone]="getTone(row)">{{ getMetadata(row, column.name) || '–' }}</ff-tag>
+                  }
+                  @case ('time') {
+                    {{ getMetadata(row, column.name) | tableCellShortener }}
+                    @if (getRelativeTime(row, column.name); as relative) {
+                      <span class="relative-time lb-muted" aria-hidden="true">{{ relative }}</span>
+                    }
+                  }
+                  @case ('long') {
+                    {{ truncate(getMetadata(row, column.name)) }}
+                  }
+                  @default {
+                    {{ getMetadata(row, column.name) | tableCellShortener }}
+                  }
+                }
               </td>
             }
           </tr>
         }
       </tbody>
     </table>
+    @if (getVisibleRows().length === 0) {
+      <ff-empty-state data-cy-debug="emptyState" class="empty-state"
+                      [title]="data.rows.length === 0 ? 'No reports yet' : 'No reports match your search'"
+                      [description]="data.rows.length === 0
+                        ? 'A report appears here each time an adapter runs while the report generator is enabled. Run an adapter (for example with Test a Pipeline in the Frank!Console) and press Refresh. Active filters can also hide reports.'
+                        : 'Nothing in the loaded reports contains \'' + quickFilterText + '\'. Clear the search, or use Filters to search the whole storage.'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        @if (quickFilterText) {
+          <button ff-button variant="secondary" size="sm" (click)="onQuickFilter('')">Clear search</button>
+        }
+      </ff-empty-state>
+    }
   </div>
+  <ff-modal title="Keyboard shortcuts" [open]="shortcutsOpen" (openChange)="shortcutsOpen = $event" data-cy-debug="shortcutsModal">
+    <dl class="shortcut-list">
+      <dt><kbd ff-kbd>j</kbd> / <kbd ff-kbd>↓</kbd></dt><dd>Next report</dd>
+      <dt><kbd ff-kbd>k</kbd> / <kbd ff-kbd>↑</kbd></dt><dd>Previous report</dd>
+      <dt><kbd ff-kbd>Enter</kbd> / <kbd ff-kbd>o</kbd></dt><dd>Open the highlighted report</dd>
+      <dt><kbd ff-kbd>x</kbd></dt><dd>Select or deselect the highlighted report (select two to compare)</dd>
+      <dt><kbd ff-kbd>/</kbd></dt><dd>Search in the loaded reports</dd>
+      <dt><kbd ff-kbd>Esc</kbd></dt><dd>Clear the search</dd>
+      <dt><kbd ff-kbd>?</kbd></dt><dd>Show this overview</dd>
+    </dl>
+  </ff-modal>
 } @else {
   <app-loading-spinner/>
 }
