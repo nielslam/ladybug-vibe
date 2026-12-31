@@ -23,12 +23,16 @@ import { FilterService } from '../../shared/services/filter.service';
 import { ActiveFiltersComponent } from '../active-filters/active-filters.component';
 import { FormControl, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import {
-  NgbDropdown,
-  NgbDropdownButtonItem,
-  NgbDropdownItem,
-  NgbDropdownMenu,
-  NgbDropdownToggle,
-} from '@ng-bootstrap/ng-bootstrap';
+  FfButton,
+  FfIconButton,
+  FfMenu,
+  FfMenuGroup,
+  FfMenuItem,
+  FfMenuSeparator,
+  FfMenuTrigger,
+  FfPageBanner,
+  FfTextInput,
+} from '@frankframework/ui-angular';
 import { View } from '../../shared/interfaces/view';
 import { OptionsSettings } from '../../shared/interfaces/options-settings';
 import { ErrorHandling } from 'src/app/shared/classes/error-handling.service';
@@ -51,11 +55,15 @@ import { FilterSideDrawerComponent } from '../filter-side-drawer/filter-side-dra
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FilterSideDrawerComponent,
-    NgbDropdown,
-    NgbDropdownToggle,
-    NgbDropdownMenu,
-    NgbDropdownButtonItem,
-    NgbDropdownItem,
+    FfButton,
+    FfIconButton,
+    FfMenu,
+    FfMenuGroup,
+    FfMenuItem,
+    FfMenuSeparator,
+    FfMenuTrigger,
+    FfPageBanner,
+    FfTextInput,
     ReactiveFormsModule,
     FormsModule,
     ActiveFiltersComponent,
@@ -406,12 +414,12 @@ export class DebugTableWithControlsComponent implements OnInit, OnDestroy {
     return [headers.join(','), ...rows].join('\n');
   }
 
-  onForMultipleOmitIfXmlEmptyChanged($event: any): void {
-    let value = false;
-    if ($event?.target.checked) {
-      value = true;
-    }
-    this.clientSettingsService.setForMultipleOmitIfXmlEmpty(value);
+  protected omitIfXmlEmptySelected(): string[] {
+    return this.clientSettingsService.isForMultipleOmitIfXmlEmpty() ? ['omit'] : [];
+  }
+
+  protected onOmitIfXmlEmptySelected(selected: readonly string[]): void {
+    this.clientSettingsService.setForMultipleOmitIfXmlEmpty(selected.includes('omit'));
   }
 
   uploadReports(event: Event): void {

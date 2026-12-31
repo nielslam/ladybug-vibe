@@ -1,19 +1,27 @@
 @if (tree && tree.items.length > 0) {
   <div data-cy-debug-tree="buttons" class="button-row">
-    <button data-cy-debug-tree="expandAll" class="btn btn-info" title="Expand All" (click)="tree.expandAll()">
-      <i class="fa fa-expand"></i>
+    <button ff-icon-button variant="ghost" size="sm" data-cy-debug-tree="expandAll" label="Expand All" title="Expand All"
+            (click)="tree.expandAll()">
+      <i class="bi bi-arrows-expand" aria-hidden="true"></i>
     </button>
-    <button data-cy-debug-tree="collapseAll" class="btn btn-info" title="Collapse All" (click)="tree.collapseAll()">
-      <i class="fa fa-compress"></i>
+    <button ff-icon-button variant="ghost" size="sm" data-cy-debug-tree="collapseAll" label="Collapse All" title="Collapse All"
+            (click)="tree.collapseAll()">
+      <i class="bi bi-arrows-collapse" aria-hidden="true"></i>
     </button>
-    <button data-cy-debug-tree="toggleShowCheckpointId" class="btn btn-info" (click)="toggleCheckpointAndStorageIdShown()" title="Show or hide storage id and checkpoint id">
-      <i class="fa fa-key"></i>
+    <button ff-icon-button variant="ghost" size="sm" data-cy-debug-tree="toggleShowCheckpointId"
+            label="Show or hide storage id and checkpoint id" title="Show or hide storage id and checkpoint id"
+            [attr.aria-pressed]="checkpointAndStorageIdShown"
+            (click)="toggleCheckpointAndStorageIdShown()">
+      <i class="bi bi-key" aria-hidden="true"></i>
     </button>
-
-    <input data-cy-debug-tree="search" type="text" name="search" placeholder="&#xF002;" (keyup)="changeSearchTerm($event)"/>
+    <span class="search-field">
+      <i class="bi bi-search search-icon" aria-hidden="true"></i>
+      <input ff-input data-cy-debug-tree="search" type="search" name="search" placeholder="Search" aria-label="Search in report tree"
+             class="search-input" (keyup)="changeSearchTerm($event)" (search)="changeSearchTerm($event)"/>
+    </span>
   </div>
 }
-<div class="m-1 mb-5">
+<div class="tree-wrapper">
   <ng-simple-tree
     #tree
     data-cy-debug-tree="root"

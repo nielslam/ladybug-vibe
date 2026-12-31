@@ -29,7 +29,7 @@ import { TestResult } from '../../shared/interfaces/test-result';
 import { UpdateReport } from '../../shared/interfaces/update-report';
 import { ReportMetadataTable } from '../report-metadata-table/report-metadata-table';
 import { OverwriteTransformationComponent } from '../overwrite-transformation-modal/overwrite-transformation-modal.component';
-import { MatDialog } from '@angular/material/dialog';
+import { FfButton, FfFormField, FfIconButton, FfTextInput } from '@frankframework/ui-angular';
 import { HierarchicalReport } from '../../shared/interfaces/hierarchical-report';
 import { ClientSettingsService } from '../../shared/services/client.settings.service';
 
@@ -52,6 +52,11 @@ const MIN_MONACO_EDITOR_HEIGHT = 100;
     ReportAlertMessage2Component,
     ReportButtons,
     ReportMetadataTable,
+    OverwriteTransformationComponent,
+    FfButton,
+    FfIconButton,
+    FfFormField,
+    FfTextInput,
   ],
   templateUrl: './report-value.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -98,7 +103,6 @@ export class ReportValueComponent implements OnInit, OnDestroy {
   );
 
   protected monacoOptions: Partial<monaco.editor.IStandaloneEditorConstructionOptions> = {
-    theme: 'vs-light',
     language: 'xml',
     inlineCompletionsAccessibilityVerbose: true,
     automaticLayout: true,
@@ -119,7 +123,6 @@ export class ReportValueComponent implements OnInit, OnDestroy {
   private http = inject(HttpService);
   private errorHandler = inject(ErrorHandling);
   private subscriptions = new Subscription();
-  private dialog = inject(MatDialog);
   private ngZone = inject(NgZone);
 
   get height(): number {
@@ -299,11 +302,11 @@ export class ReportValueComponent implements OnInit, OnDestroy {
   }
 
   onOverwriteTransformation(): void {
-    const config = {
-      hasBackdrop: false,
-    };
-    const dialogReference = this.dialog.open(OverwriteTransformationComponent, config);
-    dialogReference.afterClosed().subscribe((choice) => {
+    this.overwriteTransformationModal.open();
+  }
+
+  protected onOverwriteTransformationClosed(choice: boolean): void {
+    {
       if (choice === true) {
         // TODO: Rethrow error when obtaining transformation fails? Issue https://github.com/wearefrank/ladybug-frontend/issues/1133.
         const transformationResponsePromise: Promise<Transformation> = firstValueFrom(
@@ -313,7 +316,7 @@ export class ReportValueComponent implements OnInit, OnDestroy {
           this.transformationContentRequestSubject.next(transformationResponse.transformation),
         );
       }
-    });
+    }
   }
 
   // For testing purposes

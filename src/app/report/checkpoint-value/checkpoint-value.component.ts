@@ -215,7 +215,6 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
   }
 
   protected monacoOptions: Partial<monaco.editor.IStandaloneEditorConstructionOptions> = {
-    theme: 'vs-light',
     language: 'xml',
     inlineCompletionsAccessibilityVerbose: true,
     automaticLayout: true,

@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { OverwriteTransformationComponent } from './overwrite-transformation-modal.component';
-import { MatDialogRef } from '@angular/material/dialog';
 
 describe('OverwriteTransformationComponent', () => {
   let component: OverwriteTransformationComponent;
@@ -9,7 +7,6 @@ describe('OverwriteTransformationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [{ provide: MatDialogRef, useValue: {} }],
       imports: [OverwriteTransformationComponent],
     }).compileComponents();
 
@@ -20,5 +17,14 @@ describe('OverwriteTransformationComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit the choice once when closed', () => {
+    const choices: boolean[] = [];
+    component.closed.subscribe((choice) => choices.push(choice));
+    component.open();
+    component.onConfirm();
+    component.onNoConfirm();
+    expect(choices).toEqual([true]);
   });
 });

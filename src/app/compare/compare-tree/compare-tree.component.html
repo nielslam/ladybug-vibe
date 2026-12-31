@@ -1,4 +1,8 @@
-<div class="trees-container row col-12 p-2">
-  <ng-simple-tree #leftTree class="w-50 h-fit" [options]="leftTreeOptions" [pathAttribute]="['name', 'uid']" (click)="syncTrees('left')"/>
-  <ng-simple-tree #rightTree class="w-50 h-fit" [options]="rightTreeOptions" [pathAttribute]="['name', 'uid']" (click)="syncTrees('right')"/>
+<div class="trees-container">
+  <section class="tree-pane" aria-label="Left report">
+    <ng-simple-tree #leftTree [options]="leftTreeOptions" [pathAttribute]="['name', 'uid']" (click)="syncTrees('left')"/>
+  </section>
+  <section class="tree-pane" aria-label="Right report">
+    <ng-simple-tree #rightTree [options]="rightTreeOptions" [pathAttribute]="['name', 'uid']" (click)="syncTrees('right')"/>
+  </section>
 </div>

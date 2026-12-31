@@ -1,0 +1,9 @@
+{
+  "/api": {
+    "target": "http://127.0.0.1:18084",
+    "pathRewrite": { "^/api": "/iaf/ladybug/api" },
+    "auth": "admin:admin",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

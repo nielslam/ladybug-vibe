@@ -1,25 +1,21 @@
-import { Component, EventEmitter, inject, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { Component, EventEmitter, Output, ChangeDetectionStrategy } from '@angular/core';
+import { FfButton, FfModal } from '@frankframework/ui-angular';
 import { TestListItem } from '../../interfaces/test-list-item';
 
 @Component({
   selector: 'app-delete-modal',
   standalone: true,
-  imports: [],
+  imports: [FfModal, FfButton],
   templateUrl: './delete-modal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './delete-modal.component.css',
 })
 export class DeleteModalComponent {
   @Output() confirmDeleteEvent = new EventEmitter<boolean>();
-  @ViewChild('modal') modal!: NgbModal;
-
-  protected activeModal?: NgbModalRef;
+  protected isOpen = false;
   protected reports: TestListItem[] = [];
   protected deleteQuestion?: string;
   protected deleteAllReports?: boolean;
-
-  private modalService = inject(NgbModal);
 
   open(deleteAllReports: boolean, reportsToBeDeleted?: TestListItem[]): void {
     this.deleteAllReports = deleteAllReports;
@@ -29,15 +25,15 @@ export class DeleteModalComponent {
     if (reportsToBeDeleted) {
       this.reports = reportsToBeDeleted;
     }
-    const options: NgbModalOptions = {
-      modalDialogClass: 'modal-window',
-      backdropClass: 'modal-backdrop',
-    };
-    this.activeModal = this.modalService.open(this.modal, options);
+    this.isOpen = true;
   }
 
   deleteReports(): void {
     this.confirmDeleteEvent.emit(this.deleteAllReports);
-    this.activeModal?.close();
+    this.close();
+  }
+
+  protected close(): void {
+    this.isOpen = false;
   }
 }

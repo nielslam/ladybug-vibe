@@ -1,112 +1,82 @@
 <div data-cy-debug-editor="buttons" class="buttons">
   @if (state.isCheckpoint) {
-    <div class="button-section">
-      <div class="button-section-title">Checkpoint</div>
+    <div class="button-section" role="group" aria-labelledby="checkpointSectionTitle">
+      <div class="button-section-title" id="checkpointSectionTitle">Checkpoint</div>
       <div class="button-section-buttons">
         @if (state.saveAllowed) {
-        <button
-          data-cy-report="save"
-          class="btn btn-info"
-          title="Save"
-          (click)="save()"
-        ><i class="fa fa-save"></i></button>
+          <button ff-icon-button variant="ghost" size="sm" label="Save" title="Save" data-cy-report="save" (click)="save()">
+            <i class="bi bi-floppy" aria-hidden="true"></i>
+          </button>
         }
-        <button
-          data-cy-report="prettify"
-          class="btn btn-info"
-          title="prettify"
-          (click)="prettify()"
-        >Prettify</button>
-        <button
-          data-cy-debug-editor="makeNull"
-          title="Make checkpoint value null"
-          class="btn btn-info"
-          (click)="makeNull()"
-        >Make null</button>
-        <div class="separate">
-          <div class="checkbox">
-            <input data-cy-open-metadata-table id="metadata" type="checkbox" [checked]="metadataTableVisible" (change)="onMetadataTableVisibleChange($event)"/>
-            <label for="metadata">metadata</label>
-          </div>
-          <div class="checkbox">
-            <input data-cy-open-messagecontext-table id="messagecontext" type="checkbox" [checked]="messageContextTableVisible" (change)="onMessageContextTableVisibleChange($event)"/>
-            <label for="messagecontext">messagecontext</label>
-          </div>
-          <select data-cy-checkpoint-stub-strategy #checkpointStubStrategy id="checkpointStubStrategy" class="form-select" [(ngModel)]="currentCheckpointStubStrategyStr"
-                  (ngModelChange)="onCheckpointStubStrategyChange($event)">
-            @for (stubOptionStr of StubStrategy.checkpoints; track stubOptionStr) {
-              <option [ngValue]="stubOptionStr" [selected]="currentCheckpointStubStrategyStr === stubOptionStr">{{ stubOptionStr }}</option>
-            }
-          </select>
-        </div>
+        <button ff-button variant="secondary" size="sm" data-cy-report="prettify" title="prettify" (click)="prettify()">Prettify</button>
+        <button ff-button variant="secondary" size="sm" data-cy-debug-editor="makeNull" title="Make checkpoint value null" (click)="makeNull()">Make null</button>
+        <ff-checkbox data-cy-open-metadata-table [checked]="metadataTableVisible" (checkedChange)="onMetadataTableVisibleChange($event)">metadata</ff-checkbox>
+        <ff-checkbox data-cy-open-messagecontext-table [checked]="messageContextTableVisible" (checkedChange)="onMessageContextTableVisibleChange($event)">messagecontext</ff-checkbox>
+        <ff-select
+          class="stub-select"
+          data-cy-checkpoint-stub-strategy
+          id="checkpointStubStrategy"
+          aria-label="Checkpoint stub strategy"
+          [options]="checkpointStubOptions"
+          [value]="currentCheckpointStubStrategyStr ?? null"
+          (valueChange)="onCheckpointStubStrategySelected($event)"
+        />
       </div>
     </div>
-    <span class="button-divider">&#124;</span>
+    <div class="button-divider" aria-hidden="true"></div>
   }
-  <div class="button-section">
-    <div class="button-section-title">Report</div>
+  <div class="button-section" role="group" aria-labelledby="reportSectionTitle">
+    <div class="button-section-title" id="reportSectionTitle">Report</div>
     <div class="button-section-buttons">
       @if (state.isReport && state.saveAllowed) {
-      <button
-        data-cy-report="save"
-        class="btn btn-info"
-        title="Save"
-        (click)="save()"
-      ><i class="fa fa-save"></i></button>
+        <button ff-icon-button variant="ghost" size="sm" label="Save" title="Save" data-cy-report="save" (click)="save()">
+          <i class="bi bi-floppy" aria-hidden="true"></i>
+        </button>
       }
-      <button data-cy-debug-tree="close" class="btn btn-info" title="Close" (click)="close()">
-        <i class="fa fa-times"></i>
+      <button ff-icon-button variant="ghost" size="sm" label="Close" title="Close" data-cy-debug-tree="close" (click)="close()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
-      <button
-        data-cy-debug-editor="copy"
-        class="btn btn-info"
-        title="Copy report to test tab"
-        (click)="copyReport()"
-      ><i class="fa fa-copy"></i></button>
-      <div ngbDropdown title="Download">
-        <button ngbDropdownToggle class="btn btn-info button-download"><i class="fa fa-download px-2"></i></button>
-        <div ngbDropdownMenu>
-          <button ngbDropdownItem (click)="onDownload({ downloadReport: true, downloadXmlSummary: true})">Report & XML summary</button>
-          <button ngbDropdownItem (click)="onDownload({ downloadReport: false, downloadXmlSummary: true})">XML summary only</button>
-          <button ngbDropdownItem (click)="onDownload({ downloadReport: true, downloadXmlSummary: false})">Report only</button>
+      <button ff-icon-button variant="ghost" size="sm" label="Copy report to test tab" title="Copy report to test tab" data-cy-debug-editor="copy" (click)="copyReport()">
+        <i class="bi bi-copy" aria-hidden="true"></i>
+      </button>
+      <button ff-icon-button variant="ghost" size="sm" label="Download" title="Download" class="button-download" ff-menu-trigger [menu]="downloadMenu">
+        <i class="bi bi-download" aria-hidden="true"></i>
+      </button>
+      <ng-template #downloadMenu>
+        <div ff-menu aria-label="Download">
+          <button ff-menu-item (triggered)="onDownload({ downloadReport: true, downloadXmlSummary: true })">Report & XML summary</button>
+          <button ff-menu-item (triggered)="onDownload({ downloadReport: false, downloadXmlSummary: true })">XML summary only</button>
+          <button ff-menu-item (triggered)="onDownload({ downloadReport: true, downloadXmlSummary: false })">Report only</button>
         </div>
-      </div>
-      <button
-        data-cy-report="rerun"
-        class="btn btn-info"
-        [title]="'Rerun original report'"
-        (click)="rerun()"
-      >Rerun
-      </button>
+      </ng-template>
+      <button ff-button variant="secondary" size="sm" data-cy-report="rerun" title="Rerun original report" (click)="rerun()">Rerun</button>
       @if (state.isReport) {
-        <div>
-          <input data-cy-open-metadata-table id="metadata" type="checkbox" [checked]="metadataTableVisible" (change)="onMetadataTableVisibleChange($event)">
-          <label for="metadata">metadata</label>
-        </div>
+        <ff-checkbox data-cy-open-metadata-table [checked]="metadataTableVisible" (checkedChange)="onMetadataTableVisibleChange($event)">metadata</ff-checkbox>
       }
       @if (appVariablesService.getVariable('customReportActionButtonText') !== null) {
-        <button data-cy-report-buttons="customReportAction" class="btn btn-info" [title]="appVariablesService.getVariable('customReportActionButtonText')"
-            (click)="processCustomReportAction()">
+        <button ff-button variant="secondary" size="sm" data-cy-report-buttons="customReportAction"
+          [title]="appVariablesService.getVariable('customReportActionButtonText')"
+          (click)="processCustomReportAction()">
           {{ appVariablesService.getVariable("customReportActionButtonText") }}
-      </button>
+        </button>
       }
-      <div>
-        <select data-cy-report-stub-strategy #reportStubStrategy class="form-select"
-          [(ngModel)]="currentReportStubStrategy"
-          (ngModelChange)="onReportStubStrategyChange($event)">
-          @for (strategy of StubStrategy.report; track strategy) {
-            <option [ngValue]="strategy" [selected]="currentReportStubStrategy === strategy">{{ strategy }}</option>
-          }
-        </select>
-      </div>
+      <ff-select
+        class="stub-select"
+        data-cy-report-stub-strategy
+        aria-label="Report stub strategy"
+        [options]="reportStubOptions"
+        [value]="currentReportStubStrategy ?? null"
+        (valueChange)="onReportStubStrategySelected($event)"
+      />
     </div>
   </div>
   @if (rerunResult) {
-    <span class="button-divider">&#124;</span>
+    <div class="button-divider" aria-hidden="true"></div>
     <div class="button-section">
-      <!-- We need a placeholder for the section title to align the rerun result with the buttons -->
-      <div class="button-section-title">&nbsp;</div>
-      <div data-cy-report-buttons="rerunResult" class="rerun-result form-control" [style.color]="rerunResult.equal ? 'green' : 'red'">{{ rerunResult.info }}</div>
+      <div class="button-section-title">Rerun result</div>
+      <div class="button-section-buttons">
+        <ff-tag data-cy-report-buttons="rerunResult" class="rerun-result" [tone]="rerunResult.equal ? 'success' : 'error'" role="status">{{ rerunResult.info }}</ff-tag>
+      </div>
     </div>
   }
 </div>

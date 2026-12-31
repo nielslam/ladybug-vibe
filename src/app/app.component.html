@@ -1,24 +1,51 @@
-<div class="px-1 pt-1" id="ladybug-tabs">
-  <ul class="nav nav-tabs">
-    @for (tab of tabs; track tab.key) {
-      @let nav = tabService.keyToNavigation(tab.key);
-      <li class="nav-item" [attr.data-cy-nav-tab]="tab.kind">
-        <a class="nav-link" routerLinkActive="active"
-            [routerLink]="nav.path"
-            [queryParams]="nav.queryParameters">
-          <span>{{ tab.title }}</span>
-          @if (hasClose(tab)) {
-            <i class="bi bi-x close-tab" (click)="closeTabEvent(tab, $event)"></i>
-          }
-        </a>
-      </li>
-    }
-    <li class="version" id="version">
-      <img ngSrc="favicon.ico" alt="" width="64" height="64" class="mascot">
-      <a>v{{ version }}</a>
-    </li>
-  </ul>
-  <router-outlet></router-outlet>
+<div class="shell">
+  <header class="app-header">
+    <a class="brand" routerLink="/debug" aria-label="Ladybug, go to Debug">
+      <ff-app-logo product="frank" />
+      <span class="brand-name">Ladybug</span>
+    </a>
+    <div class="header-actions">
+      @if (version) {
+        <span class="version lb-muted" id="version">v{{ version }}</span>
+      }
+      <button
+        ff-icon-button
+        variant="ghost"
+        size="sm"
+        data-cy-theme-toggle
+        [label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+        [attr.title]="theme.theme() === 'dark' ? 'Light theme' : 'Dark theme'"
+        (click)="theme.toggleTheme()">
+        <i class="bi" [class.bi-sun]="theme.theme() === 'dark'" [class.bi-moon]="theme.theme() !== 'dark'" aria-hidden="true"></i>
+      </button>
+      <button
+        ff-icon-button
+        variant="ghost"
+        size="sm"
+        data-cy-density-toggle
+        [label]="theme.density() === 'compact' ? 'Switch to comfortable density' : 'Switch to compact density'"
+        [attr.title]="theme.density() === 'compact' ? 'Comfortable density' : 'Compact density'"
+        (click)="theme.toggleDensity()">
+        <i class="bi" [class.bi-arrows-expand]="theme.density() === 'compact'" [class.bi-arrows-collapse]="theme.density() !== 'compact'" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <ff-document-tabs
+    id="ladybug-tabs"
+    class="tabs"
+    label="Ladybug"
+    [tabs]="documentTabs"
+    [selected]="activeKey"
+    (selectedChange)="selectTab($event)"
+    (tabClose)="closeTab($event)">
+    <ng-template ff-document-tab-icon let-tab>
+      <i class="bi tab-icon" [class]="iconFor(tab.id)" aria-hidden="true"></i>
+    </ng-template>
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </ff-document-tabs>
 </div>
 
-<app-toast></app-toast>
+<app-toast />

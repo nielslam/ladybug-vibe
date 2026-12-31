@@ -1,0 +1,17 @@
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-space-1);
+}
+
+.labels:empty {
+  display: none;
+}
+
+ff-tag {
+  max-width: 100%;
+  height: auto;
+  min-height: 1.5rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

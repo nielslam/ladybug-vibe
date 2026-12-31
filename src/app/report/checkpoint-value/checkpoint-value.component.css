@@ -1,0 +1,15 @@
+.checkpoint-value {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-space-2);
+  padding: var(--ff-space-2) var(--ff-space-3);
+  min-width: 0;
+}
+
+.editor {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--ff-color-border-default);
+  border-radius: var(--ff-radius-md);
+}

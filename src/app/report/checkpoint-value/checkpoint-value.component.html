@@ -1,4 +1,4 @@
-<div [style.height]="height + 'px'">
+<div class="checkpoint-value" [style.height]="height + 'px'">
   <app-report-buttons
     [state$]="buttonStateSubject"
     [originalCheckpointStubStrategy$]="originalCheckpointStubStrategySubject"
@@ -16,7 +16,7 @@
   @if (originalCheckpoint !== undefined && messageContextTableVisible) {
     <app-messagecontext-table [report]="originalCheckpoint"/>
   }
-  <app-monaco-editor data-cy-element-name="checkpointEditor" [options]="monacoOptions"
+  <app-monaco-editor class="editor" data-cy-element-name="checkpointEditor" [options]="monacoOptions"
     [editorContentRequest$]="editorContentsSubject" [readOnlyRequest$]="editorReadOnlySubject"
     (actualEditorContentsChange)="onActualEditorContentsChanged($event)">
   </app-monaco-editor>

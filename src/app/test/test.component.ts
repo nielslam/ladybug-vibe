@@ -25,6 +25,7 @@ import { SettingsService } from '../shared/services/settings.service';
 import { ClientSettingsService } from '../shared/services/client.settings.service';
 import { Router } from '@angular/router';
 import { CompareData } from '../compare/compare-data';
+import { FfButton, FfIconButton, FfTextInput, FfToolbar, FfToolbarSeparator, FfTooltip } from '@frankframework/ui-angular';
 
 export const updatePathActionConst = ['move', 'copy'] as const;
 export type UpdatePathAction = (typeof updatePathActionConst)[number];
@@ -43,6 +44,12 @@ export type UpdatePathAction = (typeof updatePathActionConst)[number];
     DeleteModalComponent,
     TestTableComponent,
     LoadingSpinnerComponent,
+    FfButton,
+    FfIconButton,
+    FfTextInput,
+    FfToolbar,
+    FfToolbarSeparator,
+    FfTooltip,
   ],
 })
 export class TestComponent implements OnInit, OnDestroy {

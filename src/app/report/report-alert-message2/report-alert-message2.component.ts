@@ -1,3 +1,4 @@
+import { FfTag } from '@frankframework/ui-angular';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 export interface NodeValueLabels {
@@ -17,6 +18,7 @@ export interface NodeValueLabels {
 @Component({
   selector: 'app-report-alert-message2',
   standalone: true,
+  imports: [FfTag],
   templateUrl: './report-alert-message2.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-alert-message2.component.css',

@@ -1,13 +1,16 @@
-<div class="flex flex-column" id="container">
-  <div class="compare-header p-2 w-100">
-    <label>
-      Compare method:
-    </label>
-    <select data-cy-compare="compareMethod" class="form-control w-fit" [(ngModel)]="nodeLinkStrategy" (ngModelChange)="changeNodeLinkStrategy()">
-      @for (strategy of nodeLinkStrategyConst; track strategy) {
-        <option [value]="strategy">{{ strategy|titlecase|strReplace: '_': ' ' }}</option>
-      }
-    </select>
+<div class="compare-page" id="container">
+  <div class="compare-header">
+    <div class="compare-method">
+      <span class="compare-method-label" id="compareMethodLabel">Compare method:</span>
+      <ff-select
+        data-cy-compare="compareMethod"
+        class="compare-select"
+        aria-label="Compare method"
+        [options]="nodeLinkStrategyOptions"
+        [value]="nodeLinkStrategy"
+        (valueChange)="onNodeLinkStrategyChange($event)"
+      />
+    </div>
     @if (views && currentView) {
       <app-view-dropdown [views]="views" [currentView]="currentView" (viewChanged)="changeView($event)"/>
     }
@@ -20,18 +23,18 @@
       [nodeLinkStrategy]="nodeLinkStrategy"
       (compareEvent)="syncLeftAndRight()"
     />
-    <div class="text-diff-container pl-3 pb-2">
+    <div class="text-diff-container">
       @if (leftNode && rightNode && compareTreeComponent) {
-        <div class="d-flex flex-row w-100">
-          <div class="flex flex-column">
+        <div class="compare-details">
+          <div class="compare-side">
             <app-report-alert-message [report]="leftNode"/>
-            <app-metadata-table class="w-50" [report]="leftNode"/>
-            <app-messagecontext-table class="w-50" [report]="leftNode"/>
+            <app-metadata-table [report]="leftNode"/>
+            <app-messagecontext-table [report]="leftNode"/>
           </div>
-          <div class="flex flex-column">
+          <div class="compare-side">
             <app-report-alert-message [report]="rightNode"/>
-            <app-metadata-table class="w-50" [report]="rightNode"/>
-            <app-messagecontext-table class="w-50" [report]="rightNode"/>
+            <app-metadata-table [report]="rightNode"/>
+            <app-messagecontext-table [report]="rightNode"/>
           </div>
         </div>
         <div class="diff-editor">

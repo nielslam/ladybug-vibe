@@ -1,54 +1,101 @@
-* {
-  --bs-gutter-x: 15px;
-}
-
 :host {
+  display: block;
   height: 100%;
-  --border-color: #dee2e6;
 }
 
-td {
-  border: 0;
-  vertical-align: middle;
-  height: fit-content;
-}
-
-tr {
-  line-height: 20px;
+.test-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
   height: 100%;
-  border-bottom: 1px solid var(--border-color);
-  vertical-align: middle;
+  min-height: 0;
 }
 
-.buttons {
+.folder-pane {
+  overflow: auto;
+  padding: var(--ff-space-3);
+  border-right: 1px solid var(--ff-color-border-default);
+  background: var(--ff-color-bg-surface);
+  resize: horizontal;
+}
+
+.main-pane {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  gap: var(--ff-space-3);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--ff-space-3) var(--ff-space-4);
+}
+
+.toolbar {
+  display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
-  width: fit-content;
-  align-items: center;
-  padding: 0.75rem 0;
-}
-
-.button-width {
-  width: 2.2rem;
-  height: 2rem;
-}
-
-button {
-  height: fit-content;
+  align-items: flex-end;
+  gap: var(--ff-space-3);
 }
 
 .button-section {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-space-1);
 }
 
 .button-section-title {
-  position: absolute;
-  top: 0;
-  color: grey;
-  width: 100%;
-  max-lines: 1;
-  font-size: 0.6rem;
-  text-align: center;
+  margin: 0;
+  color: var(--ff-color-text-secondary);
+  font-size: var(--ff-font-size-11);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.button-row {
+  gap: var(--ff-space-1);
+  align-items: center;
+}
+
+.move-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ff-space-2);
+}
+
+.move-label {
+  font-size: var(--ff-text-size-small);
+  color: var(--ff-color-text-secondary);
+}
+
+.move-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 32rem;
+}
+
+.generator-status {
+  margin: 0;
+  font-size: var(--ff-text-size-small);
+}
+
+@media (max-width: 720px) {
+  .test-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .folder-pane {
+    resize: none;
+    max-height: 30vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--ff-color-border-default);
+  }
+
+  .main-pane {
+    padding: var(--ff-space-3);
+  }
+
+  .move-input {
+    flex-basis: 100%;
+    max-width: none;
+  }
 }

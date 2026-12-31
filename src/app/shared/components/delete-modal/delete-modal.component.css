@@ -1,0 +1,12 @@
+.report-list {
+  margin: 0;
+  padding-inline-start: var(--ff-space-5);
+  max-height: 40vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.storage-id {
+  font-family: var(--ff-font-family-mono);
+  color: var(--ff-color-text-secondary);
+}

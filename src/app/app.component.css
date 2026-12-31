@@ -1,46 +1,79 @@
-.nav-link {
+:host {
+  display: block;
+  height: 100%;
+}
+
+.shell {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-header {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--ff-space-3);
+  padding: var(--ff-space-2) var(--ff-space-4);
+  background: var(--ff-color-bg-surface);
+  border-bottom: 1px solid var(--ff-color-border-default);
 }
 
-.nav-link,
-.nav-link a {
-  color: #a7b1c2;
-}
-
-.nav-link.active,
-.nav-link.active a {
-  color: #495057;
-}
-
-a:hover {
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ff-space-2);
+  color: var(--ff-color-text-primary);
   text-decoration: none;
 }
 
-.nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.9) !important;
+.brand-name {
+  font-family: var(--ff-font-heading);
+  font-weight: var(--ff-font-weight-bold);
+  font-size: var(--ff-font-size-18);
 }
 
-.close-tab {
-  font-size: 11pt;
-  margin-left: 0.25rem;
-  margin-right: -0.6375rem;
-
-  &:hover {
-    cursor: pointer;
-    color: red;
-  }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-space-1);
 }
 
 .version {
-  margin: auto 0.25rem auto auto;
-  display: flex;
-  gap: 0.25rem;
-  align-items: center;
+  font-family: var(--ff-font-family-mono);
+  font-size: var(--ff-font-size-12);
+  margin-right: var(--ff-space-2);
 }
 
-.mascot {
-  width: 1.2rem;
-  height: 1.2rem;
+.tabs {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Debug en Test kunnen niet dicht; ff-document-tabs kent alleen closable voor alle tabs (knelpunt 3). */
+.tabs ::ng-deep [role='tab']:nth-child(-n + 2) [data-tab-close] {
+  display: none;
+}
+
+.tabs ::ng-deep [role='tabpanel'] {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.tab-icon {
+  font-size: var(--ff-font-size-12);
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
 }

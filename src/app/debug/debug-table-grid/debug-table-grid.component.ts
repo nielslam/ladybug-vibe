@@ -6,20 +6,19 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  ViewChild,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { catchError, Subscription } from 'rxjs';
 import { TableCellShortenerPipe } from '../../shared/pipes/table-cell-shortener.pipe';
-import { MatSort, MatSortModule } from '@angular/material/sort';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { ErrorHandling } from '../../shared/classes/error-handling.service';
 import { ShortenedTableHeaderPipe } from '../../shared/pipes/shortened-table-header.pipe';
 import { ClientSettingsService } from '../../shared/services/client.settings.service';
 import { Column, FilterService, TableData } from '../../shared/services/filter.service';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 import { TitleCasePipe } from '@angular/common';
+import { FfTable, FfTableCell, FfTableHeaderCell, FfTableHeaderRow, FfTableRow, SortDirection } from '@frankframework/ui-angular';
 
 const STORAGE_ID_COLUMN_NAME = 'storageId';
 const STATUS_COLUMN_NAME = 'status';
@@ -45,9 +44,12 @@ interface WorkingData {
     LoadingSpinnerComponent,
     ReactiveFormsModule,
     FormsModule,
-    MatSortModule,
     TableCellShortenerPipe,
-    MatTableModule,
+    FfTable,
+    FfTableHeaderRow,
+    FfTableHeaderCell,
+    FfTableRow,
+    FfTableCell,
     ShortenedTableHeaderPipe,
     TitleCasePipe,
   ],
@@ -59,8 +61,8 @@ export class DebugTableGridComponent implements OnInit, OnDestroy {
 
   protected dataLoaded = false;
   protected data?: WorkingData;
-  protected tableDataSort?: MatSort;
-  protected tableDataSource: MatTableDataSource<RowData> = new MatTableDataSource<RowData>();
+  protected sortColumn: string | null = null;
+  protected sortDirection: SortDirection = 'none';
   protected allChecked = false;
   protected checkboxSize?: string;
   protected fontSize?: string;
@@ -70,14 +72,7 @@ export class DebugTableGridComponent implements OnInit, OnDestroy {
   private errorHandler = inject(ErrorHandling);
   private subscriptions = new Subscription();
   private filterService = inject(FilterService);
-
-  @ViewChild(MatSort)
-  protected set matSort(sort: MatSort) {
-    this.tableDataSort = sort;
-    this.tableDataSource.sort = this.tableDataSort;
-    this.tableDataSource.sortingDataAccessor = (row: RowData, header: string): string | number =>
-      this.sortingDataAccessor(row, header);
-  }
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     this.subscribeToObservables();
@@ -123,9 +118,9 @@ export class DebugTableGridComponent implements OnInit, OnDestroy {
         `DebugTableGridComponentData.set tableData(): Expected column ${STORAGE_ID_COLUMN_NAME} to be numeric`,
       );
     }
-    this.tableDataSource.data = this.data.rows;
     this.reportCheckedStorageIds();
     this.dataLoaded = true;
+    this.changeDetectorRef.markForCheck();
   }
 
   protected isAllChecked(): boolean {
@@ -190,6 +185,47 @@ export class DebugTableGridComponent implements OnInit, OnDestroy {
     return ['select', ...columnNames];
   }
 
+  protected getSort(columnName: string): SortDirection {
+    return this.sortColumn === columnName ? this.sortDirection : 'none';
+  }
+
+  protected onSortChange(columnName: string, direction: SortDirection | undefined): void {
+    this.sortDirection = direction ?? 'none';
+    this.sortColumn = this.sortDirection === 'none' ? null : columnName;
+    this.changeDetectorRef.markForCheck();
+  }
+
+  protected getSortedRows(): RowData[] {
+    const rows: RowData[] = this.data?.rows ?? [];
+    const column = this.sortColumn;
+    if (column === null || this.sortDirection === 'none') {
+      return rows;
+    }
+    const factor = this.sortDirection === 'ascending' ? 1 : -1;
+    return rows
+      .map((row, index) => ({ row, index }))
+      .sort((a, b) => {
+        const result = this.compareValues(
+          this.sortingDataAccessor(a.row, column),
+          this.sortingDataAccessor(b.row, column),
+        );
+        return result === 0 ? a.index - b.index : result * factor;
+      })
+      .map((entry) => entry.row);
+  }
+
+  private compareValues(a: string | number | undefined, b: string | number | undefined): number {
+    const aEmpty = a === undefined || a === null || a === '' || (typeof a === 'number' && Number.isNaN(a));
+    const bEmpty = b === undefined || b === null || b === '' || (typeof b === 'number' && Number.isNaN(b));
+    if (aEmpty || bEmpty) {
+      return aEmpty === bEmpty ? 0 : aEmpty ? -1 : 1;
+    }
+    if (typeof a === 'number' && typeof b === 'number') {
+      return a - b;
+    }
+    return `${a}` < `${b}` ? -1 : `${a}` > `${b}` ? 1 : 0;
+  }
+
   sortingDataAccessor(row: RowData, columnName: string): string | number {
     if (this.data && this.data.numericMetadataNames.has(columnName)) {
       const result: number = +row.fields[columnName];
@@ -251,6 +287,6 @@ export class DebugTableGridComponent implements OnInit, OnDestroy {
   }
 
   private setTableSpacing(value: number): void {
-    this.tableSpacing = `${value * 0.25}em 0 ${value * 0.25}em 0`;
+    this.tableSpacing = `calc(var(--ff-space-1) + ${value * 0.25}em)`;
   }
 }

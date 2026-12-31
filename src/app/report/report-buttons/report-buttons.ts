@@ -1,18 +1,20 @@
 import { Component, inject, Input, NgZone, OnDestroy, OnInit, output, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { StubStrategy } from '../../shared/enums/stub-strategy';
-import { FormsModule } from '@angular/forms';
 import { TestResult } from '../../shared/interfaces/test-result';
 import { AppVariablesService } from '../../shared/services/app.variables.service';
 import { ClientSettingsService } from '../../shared/services/client.settings.service';
 import {
-  NgbDropdown,
-  NgbDropdownButtonItem,
-  NgbDropdownItem,
-  NgbDropdownMenu,
-  NgbDropdownToggle,
-} from '@ng-bootstrap/ng-bootstrap';
-import { BooleanToStringPipe } from '../../shared/pipes/boolean-to-string.pipe';
+  FfButton,
+  FfCheckbox,
+  FfIconButton,
+  FfMenu,
+  FfMenuItem,
+  FfMenuTrigger,
+  FfSelect,
+  FfTag,
+  SelectOption,
+} from '@frankframework/ui-angular';
 
 export interface ReportButtonsState {
   isReport: boolean;
@@ -29,15 +31,7 @@ export interface DownloadOptions {
 
 @Component({
   selector: 'app-report-buttons',
-  imports: [
-    FormsModule,
-    NgbDropdown,
-    NgbDropdownButtonItem,
-    NgbDropdownItem,
-    NgbDropdownMenu,
-    NgbDropdownToggle,
-    BooleanToStringPipe,
-  ],
+  imports: [FfButton, FfIconButton, FfCheckbox, FfSelect, FfTag, FfMenu, FfMenuItem, FfMenuTrigger],
   templateUrl: './report-buttons.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-buttons.css',
@@ -59,6 +53,11 @@ export class ReportButtons implements OnInit, OnDestroy {
   };
 
   protected readonly StubStrategy = StubStrategy;
+  protected readonly checkpointStubOptions: SelectOption[] = StubStrategy.checkpoints.map((value) => ({
+    value,
+    label: value,
+  }));
+  private cachedReportStubOptions: SelectOption[] = [];
   protected currentCheckpointStubStrategyStr?: string;
   protected currentReportStubStrategy?: string | null;
   protected rerunResult?: TestResult;
@@ -164,13 +163,35 @@ export class ReportButtons implements OnInit, OnDestroy {
     this.downloadRequest.emit(downloadOptions);
   }
 
-  protected onMetadataTableVisibleChange(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
+  /** StubStrategy.report is filled at runtime; rebuild the options only when it changed. */
+  protected get reportStubOptions(): SelectOption[] {
+    const strategies = StubStrategy.report;
+    const cached = this.cachedReportStubOptions;
+    if (cached.length !== strategies.length || cached.some((option, index) => option.value !== strategies[index])) {
+      this.cachedReportStubOptions = strategies.map((value) => ({ value, label: value }));
+    }
+    return this.cachedReportStubOptions;
+  }
+
+  protected onCheckpointStubStrategySelected(value: string | null): void {
+    if (value !== null && value !== this.currentCheckpointStubStrategyStr) {
+      this.currentCheckpointStubStrategyStr = value;
+      this.onCheckpointStubStrategyChange(value);
+    }
+  }
+
+  protected onReportStubStrategySelected(value: string | null): void {
+    if (value !== null && value !== this.currentReportStubStrategy) {
+      this.currentReportStubStrategy = value;
+      this.onReportStubStrategyChange(value);
+    }
+  }
+
+  protected onMetadataTableVisibleChange(checked: boolean): void {
     this.clientSettingsService.setMetadataTableVisible(checked);
   }
 
-  protected onMessageContextTableVisibleChange(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
+  protected onMessageContextTableVisibleChange(checked: boolean): void {
     this.clientSettingsService.setMessageContextTableVisible(checked);
   }
 }

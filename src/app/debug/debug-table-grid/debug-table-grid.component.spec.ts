@@ -39,10 +39,12 @@ describe('DebugTableGridComponent', () => {
     // Column #0 is the checkbox at the start of the table row.
     expect(headerElements[1].nativeElement.textContent.trim()).toEqual('Storage Id');
     checkColumn(['1', '10', '2'], 1, 2);
-    const sortArrow = fixture.debugElement.query(By.css('.mat-sort-header-arrow'));
+    const sortArrow = fixture.debugElement.query(By.css('th[data-cy-debug="metadataLabel"] button'));
     sortArrow.nativeElement.click();
+    fixture.detectChanges();
     checkColumn(['1', '2', '10'], 1, 2);
     sortArrow.nativeElement.click();
+    fixture.detectChanges();
     checkColumn(['10', '2', '1'], 1, 2);
   });
 
@@ -67,11 +69,13 @@ describe('DebugTableGridComponent', () => {
     expect(headerElements[1].nativeElement.textContent.trim()).toEqual('Storage Id');
     expect(headerElements[2].nativeElement.textContent.trim()).toEqual('Text');
     checkColumn(['T1', 'T10', 'T2'], 2, 3);
-    // Column #0 has no sort arrow, sort arrows have index one lower than columns.
-    const sortArrow = fixture.debugElement.queryAll(By.css('.mat-sort-header-arrow'))[1];
+    // Column #0 (checkbox) has no sort button, sort buttons have index one lower than columns.
+    const sortArrow = fixture.debugElement.queryAll(By.css('th[data-cy-debug="metadataLabel"] button'))[1];
     sortArrow.nativeElement.click();
+    fixture.detectChanges();
     checkColumn(['T1', 'T10', 'T2'], 2, 3);
     sortArrow.nativeElement.click();
+    fixture.detectChanges();
     checkColumn(['T2', 'T10', 'T1'], 2, 3);
   });
 
@@ -96,10 +100,12 @@ describe('DebugTableGridComponent', () => {
     expect(headerElements[1].nativeElement.textContent.trim()).toEqual('Storage Id');
     expect(headerElements[2].nativeElement.textContent.trim()).toEqual('Status');
     checkStatuses(['statusError', 'statusSuccess', 'statusSuccess']);
-    const sortArrow = fixture.debugElement.query(By.css('.mat-sort-header-arrow'));
+    const sortArrow = fixture.debugElement.query(By.css('th[data-cy-debug="metadataLabel"] button'));
     sortArrow.nativeElement.click();
+    fixture.detectChanges();
     checkStatuses(['statusError', 'statusSuccess', 'statusSuccess']);
     sortArrow.nativeElement.click();
+    fixture.detectChanges();
     checkStatuses(['statusSuccess', 'statusSuccess', 'statusError']);
   });
 

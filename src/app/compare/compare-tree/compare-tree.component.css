@@ -1,5 +1,44 @@
+:host {
+  display: block;
+}
+
 .trees-container {
-  display: flex;
-  flex-direction: row;
-  height: 46vh;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100%;
+}
+
+.tree-pane {
+  min-width: 0;
+  overflow: auto;
+  padding: var(--ff-space-2) var(--ff-space-3);
+}
+
+.tree-pane + .tree-pane {
+  border-left: 1px solid var(--ff-color-border-default);
+}
+
+/* ng-simple-file-tree draws its own colours (yellow, lightgrey); put them on tokens so dark mode works. */
+:host ::ng-deep * {
+  --default-line-color: var(--ff-color-border-default);
+  --active-line-color: var(--ff-color-border-strong);
+}
+
+:host ::ng-deep .sft-item.sft-item {
+  border-radius: var(--ff-radius-sm);
+  font-size: var(--ff-text-size-body);
+}
+
+:host ::ng-deep .sft-item.sft-item:hover {
+  background-color: var(--ff-color-bg-hover);
+}
+
+:host ::ng-deep .sft-item.sft-item-selected,
+:host ::ng-deep .sft-item.sft-item-selected:hover {
+  background-color: var(--lb-highlight-bg);
+  color: var(--lb-highlight-fg);
+}
+
+:host ::ng-deep .sft-icon {
+  color: var(--ff-color-text-secondary);
 }

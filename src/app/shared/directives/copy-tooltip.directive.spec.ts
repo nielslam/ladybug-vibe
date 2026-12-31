@@ -1,15 +1,12 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
-import { Clipboard } from '@angular/cdk/clipboard';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CopyTooltipDirective } from './copy-tooltip.directive';
 
 @Component({
   template: ` <button [appCopyTooltip]="value">Click me</button>`,
-  imports: [MatTooltipModule, CopyTooltipDirective],
+  imports: [CopyTooltipDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
-  providers: [Clipboard],
 })
 class TestComponent {
   value = '';
@@ -19,40 +16,28 @@ describe('CopyTooltipDirective', () => {
   it('should not show tooltip if value is an empty string', () => {
     const fixture = setup('');
     const button = fixture.debugElement.query(By.css('button'));
-    const tooltip = button.injector.get(MatTooltip);
-
-    spyOn(tooltip, 'show').and.callThrough();
-    spyOn(tooltip, 'hide').and.callThrough();
-
+    const directive = button.injector.get(CopyTooltipDirective);
     button.nativeElement.click();
-
-    expect(tooltip.show).not.toHaveBeenCalled();
-    expect(tooltip.hide).not.toHaveBeenCalled();
+    expect(directive.isShown).toBeFalse();
+    expect(document.querySelector('.lb-copy-bubble')).toBeNull();
   });
 
-  it('should show tooltip if value is not an empty string', () => {
+  it('should show tooltip if value is not an empty string, and hide it after 2 seconds', fakeAsync(() => {
     const fixture = setup('Some value');
     const button = fixture.debugElement.query(By.css('button'));
-    const tooltip = button.injector.get(MatTooltip);
-
-    spyOn(tooltip, 'show').and.callThrough();
-    spyOn(tooltip, 'hide').and.callThrough();
-
+    const directive = button.injector.get(CopyTooltipDirective);
     button.nativeElement.click();
-
-    fixture.detectChanges();
-
-    expect(tooltip.show).toHaveBeenCalled();
-    setTimeout(() => {
-      expect(tooltip.hide).toHaveBeenCalled();
-    }, 2100);
-  });
+    expect(directive.isShown).toBeTrue();
+    expect(document.querySelector('.lb-copy-bubble')?.textContent).toBe('Copied');
+    tick(2100);
+    expect(directive.isShown).toBeFalse();
+    expect(document.querySelector('.lb-copy-bubble')).toBeNull();
+  }));
 });
 
 function setup(value: string): ComponentFixture<TestComponent> {
   const fixture: ComponentFixture<TestComponent> = TestBed.createComponent(TestComponent);
-  const component: TestComponent = fixture.componentInstance;
-  component.value = value;
+  fixture.componentInstance.value = value;
   fixture.detectChanges();
   return fixture;
 }

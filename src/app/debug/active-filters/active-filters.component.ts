@@ -1,6 +1,6 @@
 import { Component, inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { TitleCasePipe } from '@angular/common';
 import { DictionaryPipe } from '../../shared/pipes/dictionary.pipe';
-import { NgClass, TitleCasePipe } from '@angular/common';
 import { catchError, Subscription } from 'rxjs';
 import { ErrorHandling } from '../../shared/classes/error-handling.service';
 import { FilterService } from '../../shared/services/filter.service';
@@ -12,7 +12,7 @@ import { ShortenedTableHeaderPipe } from '../../shared/pipes/shortened-table-hea
   styleUrls: ['./active-filters.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [NgClass, TitleCasePipe, ShortenedTableHeaderPipe, DictionaryPipe],
+  imports: [TitleCasePipe, ShortenedTableHeaderPipe, DictionaryPipe],
 })
 export class ActiveFiltersComponent implements OnInit, OnDestroy {
   private columnNameToLabel: Map<string, string> = new Map<string, string>();

@@ -20,18 +20,16 @@ import { TestReportsService } from '../test-reports.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { FormsModule } from '@angular/forms';
 import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderCellDef,
-  MatHeaderRow,
-  MatHeaderRowDef,
-  MatRow,
-  MatRowDef,
-  MatTable,
-} from '@angular/material/table';
-import { NgClass } from '@angular/common';
+  FfButton,
+  FfIconButton,
+  FfTable,
+  FfTableCell,
+  FfTableContainer,
+  FfTableHeaderCell,
+  FfTableHeaderRow,
+  FfTableRow,
+  FfTooltip,
+} from '@frankframework/ui-angular';
 import { ClientSettingsService } from 'src/app/shared/services/client.settings.service';
 import { HierarchicalReport } from 'src/app/shared/interfaces/hierarchical-report';
 import { Router } from '@angular/router';
@@ -42,17 +40,15 @@ import { CompareData } from '../../compare/compare-data';
   standalone: true,
   imports: [
     FormsModule,
-    MatTable,
-    MatColumnDef,
-    MatCell,
-    MatCellDef,
-    MatHeaderCell,
-    MatHeaderCellDef,
-    MatHeaderRow,
-    MatHeaderRowDef,
-    MatRow,
-    MatRowDef,
-    NgClass,
+    FfButton,
+    FfIconButton,
+    FfTable,
+    FfTableCell,
+    FfTableContainer,
+    FfTableHeaderCell,
+    FfTableHeaderRow,
+    FfTableRow,
+    FfTooltip,
   ],
   templateUrl: './test-table.component.html',
   styleUrl: './test-table.component.css',

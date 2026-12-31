@@ -1,7 +1,40 @@
-.filter-container {
-  background-color: rgba(26, 179, 148);
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-space-1);
 }
 
-div:hover {
+/* Een knop (opent de filterlade) in de vorm van een tag: ff-tag is geen knop. */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ff-space-1);
+  max-width: 20rem;
+  padding: 2px var(--ff-space-2);
+  border: 1px solid var(--ff-color-status-info-border);
+  border-radius: 999px;
+  background: var(--ff-color-status-info-bg);
+  color: var(--ff-color-status-info-fg);
+  font: inherit;
+  font-size: var(--ff-text-size-small);
   cursor: pointer;
+}
+
+.filter-chip:hover {
+  border-color: var(--ff-color-status-info-solid);
+}
+
+.filter-chip:focus-visible {
+  outline: 2px solid var(--ff-color-focus-ring);
+  outline-offset: 1px;
+}
+
+.filter-name {
+  font-weight: 600;
+}
+
+.filter-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

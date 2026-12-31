@@ -1,65 +1,65 @@
-:host {
-  --border-color: #a8a8ab;
+/*
+ * Compact horizontal key/value strip above the editor. Deliberately custom (not dl[ff-key-value-list]):
+ * a vertical list of 6-9 rows would push the editor far down. Colors only from tokens.
+ */
+.metadata {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-space-1);
+  margin-block-end: var(--ff-space-2);
+  min-width: 0;
 }
 
-table {
-  width: auto;
+.title {
+  font-size: var(--ff-font-size-12);
+  font-weight: var(--ff-font-weight-semibold);
+  color: var(--ff-color-text-secondary);
 }
 
 .metadata-table {
-  width: fit-content;
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
-  margin-left: 0.25rem;
-
-  > div {
-    > span {
-      width: fit-content;
-      margin-left: auto;
-      margin-right: auto;
-      margin-bottom: 0.25rem;
-    }
-
-    > div {
-      text-align: left;
-    }
-  }
+  max-width: 100%;
+  width: fit-content;
+  border: 1px solid var(--ff-color-border-default);
+  border-radius: var(--ff-radius-md);
+  overflow: hidden;
+  background: var(--ff-color-bg-surface);
 }
 
 .table-col {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  border-right: 1px solid var(--border-color);
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
-}
-
-.first-table-col {
-  border-left: 1px solid var(--border-color);
+  min-width: 0;
+  max-width: 100%;
+  border-inline-end: 1px solid var(--ff-color-border-default);
+  border-block-end: 1px solid var(--ff-color-border-default);
+  margin-block-end: -1px;
 }
 
 .key,
 .value {
-  padding: 0.25rem;
+  padding: var(--ff-space-1) var(--ff-space-2);
+  font-size: var(--ff-font-size-12);
 }
 
 .key {
-  font-weight: bold;
-  border-bottom: 1px solid var(--border-color);
+  font-weight: var(--ff-font-weight-semibold);
+  color: var(--ff-color-text-secondary);
+  background: var(--ff-color-bg-subtle);
+  border-block-end: 1px solid var(--ff-color-border-default);
+  white-space: nowrap;
 }
 
 .value {
-  position: relative;
-  cursor: pointer;
-  height: 100%;
-
-  &:hover {
-    background-color: rgba(154, 152, 152, 0.5);
-  }
+  flex: 1;
+  min-height: 1.75em;
+  font-family: var(--ff-font-family-mono);
+  color: var(--ff-color-text-primary);
+  overflow-wrap: anywhere;
+  cursor: copy;
 }
 
-.title {
-  font-weight: bold;
+.value:hover {
+  background: var(--ff-color-bg-hover);
 }

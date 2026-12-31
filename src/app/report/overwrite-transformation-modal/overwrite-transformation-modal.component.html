@@ -1,16 +1,11 @@
-<div>
-  <div class="modal-header">
-    <h3 class="modal-title">Are you sure you want to overwrite the report's XSLT transformation?</h3>
-    <button type="button" class="btn-close" aria-label="Close" (click)="onNoConfirm()"></button>
-  </div>
-  <div class="modal-footer">
-    <div class="col-md-12 text-center">
-      <button type="button" class="btn btn-info mr-2" (click)="onConfirm()"
-      >Overwrite
-      </button>
-      <button type="button" class="btn btn-info ml-2" (click)="onNoConfirm()">Don't overwrite</button>
-    </div>
-  </div>
-</div>
-
-
+<ff-modal
+  layout="confirm"
+  title="Are you sure you want to overwrite the report's XSLT transformation?"
+  [open]="isOpen"
+  (openChange)="$event ? (isOpen = true) : onNoConfirm()"
+>
+  <ng-container footer>
+    <button ff-button variant="secondary" (click)="onNoConfirm()">Don't overwrite</button>
+    <button ff-button variant="primary" data-cy-overwrite-transformation="confirm" (click)="onConfirm()">Overwrite</button>
+  </ng-container>
+</ff-modal>

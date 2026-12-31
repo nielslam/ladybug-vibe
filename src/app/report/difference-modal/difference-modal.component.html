@@ -1,52 +1,39 @@
-<ng-template #modal>
-  <div class="modal-header">
-    <h3 class="modal-title">Are you sure you want to save changes?</h3>
-    @if (! isConfirmClicked) {
-      <button type="button" class="btn-close" aria-label="Close" (click)="activeModal?.close()"></button>
-    }
-  </div>
-  <div class="modal-content">
+<ff-modal
+  title="Are you sure you want to save changes?"
+  panelClass="w-full max-w-3xl"
+  [dismissable]="false"
+  [open]="isOpen"
+  (openChange)="onOpenChange($event)"
+>
+  <div class="parts">
     @for (part of reportDifferences; track part.name) {
       @if (part.originalValue || part.difference.length > 0) {
-        <div class="pb-3" data-cy-save-changes-modal>
-          <div class="text-center">{{ part.name }}</div>
-          <hr class="text-dark w-50">
-          <div class="row">
-            <div class="col">
-              <div class="text-center pt-2">Before</div>
-              <div class="changeBox text-left p-1 overflow-auto" [attr.data-cy-changes-form-before]="part.name"
-              >{{ part.originalValue }}
-              </div>
+        <section class="part" data-cy-save-changes-modal>
+          <h3 class="part-name">{{ part.name }}</h3>
+          <div class="columns">
+            <div class="column">
+              <div class="column-title">Before</div>
+              <div class="changeBox" [attr.data-cy-changes-form-before]="part.name">{{ part.originalValue }}</div>
             </div>
-            <div class="col text-right" [attr.data-cy-changes-form-after]="part.name">
-              <div class="text-center pt-2">After</div>
+            <div class="column" [attr.data-cy-changes-form-after]="part.name">
+              <div class="column-title">After</div>
               @if (part.colorDifferences) {
-                <div class="changeBox text-left p-1 overflow-auto">
-                  @for (chunk of part.difference; track chunk[1]) {
-                    <span [style.background-color]="getChunkColorForDifferenceModal(+chunk[0])">{{ chunk[1] }}</span>
-                  }
-                </div>
+                <div class="changeBox">@for (chunk of part.difference; track chunk[1]) {<span [class]="getChunkClass(+chunk[0])">{{ chunk[1] }}</span>}</div>
               } @else {
-                <div class="changeBox text-left p-1 overflow-auto"
-                >{{ part.difference }}
-                </div>
+                <div class="changeBox">{{ part.difference }}</div>
               }
             </div>
           </div>
-        </div>
+        </section>
       }
     }
   </div>
-  @if (isConfirmClicked) {
-    <div class="working">Working...</div>
-  } @else {
-    <div class="modal-footer col-md-12 text-center">
-      <button data-cy-difference-modal="confirm" type="button" class="btn btn-info" (click)="onClickConfirm()"
-      >Save
-      </button>
-      <button type="button" class="btn btn-info" (click)="closeModal()">Don't save</button>
-    </div>
-  }
-</ng-template>
-
-
+  <ng-container footer>
+    @if (isConfirmClicked) {
+      <div class="working" role="status"><ff-spinner size="sm" /> Working...</div>
+    } @else {
+      <button ff-button variant="secondary" (click)="closeModal()">Don't save</button>
+      <button ff-button variant="primary" data-cy-difference-modal="confirm" (click)="onClickConfirm()">Save</button>
+    }
+  </ng-container>
+</ff-modal>

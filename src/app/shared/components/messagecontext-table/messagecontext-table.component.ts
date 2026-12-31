@@ -1,6 +1,5 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ClipboardModule } from '@angular/cdk/clipboard';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { CopyTooltipDirective } from '../../directives/copy-tooltip.directive';
 import { Report } from '../../interfaces/report';
@@ -15,7 +14,7 @@ import { HierarchicalCheckpoint, HierarchicalReport } from '../../interfaces/hie
   styleUrls: ['./../metadata-table/metadata-table.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ClipboardModule, MatTooltipModule, CopyTooltipDirective],
+  imports: [ClipboardModule, CopyTooltipDirective],
 })
 export class MessagecontextTableComponent implements OnInit, OnChanges {
   @Input({ required: true }) report!: Report | Checkpoint | HierarchicalReport | HierarchicalCheckpoint;

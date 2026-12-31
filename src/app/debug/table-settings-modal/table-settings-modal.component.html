@@ -1,100 +1,79 @@
-<ng-template #modal>
-  <div data-cy-settings="root" class="modal-header">
-    <h5 class="modal-title" id="settingsModal">Options</h5>
-    <button id="debugSettingsModalClose" data-cy-settings="close" type="button" class="btn-close" aria-label="Close"
-            (click)="closeSettingsModal()"></button>
-  </div>
-
-  <form [formGroup]="settingsForm" (change)="formHasChanged()">
-    <div class="modal-body container">
-      <div class="tabbed">
-        <ul class="nav nav-tabs">
-          <li class="nav-item">
-            <a data-cy-settings="nav-server" [class]="getNavClasses(GLOBAL)" (click)="selectNav(GLOBAL)">{{ GLOBAL }}</a>
-          </li>
-          <li class="nav-item">
-            <a data-cy-settings="nav-client" [class]="getNavClasses(CLIENT)" (click)="selectNav(CLIENT)">{{ CLIENT }}</a>
-          </li>
-        </ul>
+<ff-modal title="Options" [open]="settingsOpen" (openChange)="onSettingsOpenChange($event)">
+  <form data-cy-settings="root" id="settingsModal" class="settings-form" [formGroup]="settingsForm" (change)="formHasChanged()"
+        (ngSubmit)="onClickSave()">
+    <div ff-tabs [selected]="activeTab" (selectedChange)="selectNav($event)">
+      <div ff-tab-list aria-label="Settings scope">
+        <button ff-tab type="button" data-cy-settings="nav-server" [value]="GLOBAL">{{ GLOBAL }}</button>
+        <button ff-tab type="button" data-cy-settings="nav-client" [value]="CLIENT">{{ CLIENT }}</button>
+      </div>
+      <div ff-tab-panel [value]="GLOBAL" class="tab-panel">
         @if (activeTab === GLOBAL) {
-          <div class="form-group" [title]="optionalNotAuthorized()">
-            <label>Report generator</label>
-            <select class="form-control custom-select mr-sm-2" data-cy-settings="generatorEnabled"
-              [formControlName]="generatorEnabledKey">
-              <option [ngValue]="false">Disabled</option>
-              <option [ngValue]="true">Enabled</option>
-            </select>
-          </div>
-          <div class="form-group" [title]="optionalNotAuthorized()">
-            <label>Report filter (regex)</label>
-            <div class="input-group">
-              <input data-cy-settings="regexFilter" type="search" [formControlName]="regexFilterKey" title="Example 1 (only store report when name is Hello World):
+          <ff-form-field label="Report generator" [title]="optionalNotAuthorized()">
+            <ff-select data-cy-settings="generatorEnabled"
+                       [options]="generatorOptions"
+                       [disabled]="settingsForm.get(generatorEnabledKey)!.disabled"
+                       [value]="settingsForm.get(generatorEnabledKey)!.value ? 'true' : 'false'"
+                       (valueChange)="setGeneratorEnabled($event)"/>
+          </ff-form-field>
+          <ff-form-field label="Report filter (regex)" [title]="optionalNotAuthorized()">
+            <input ff-input data-cy-settings="regexFilter" type="search" [formControlName]="regexFilterKey" title="Example 1 (only store report when name is Hello World):
     Hello World
 
     Example 2 (only store report when name contains Hello or World):
     .*(Hello|World).*
 
     Example 3 (only store report when name doesn't start with Hello World):
-    ^(?!Hello World).*" class="form-control"/>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Transformation <i class="fa fa-info-circle"
-                                    title="To see the change of the transformation, please reopen the current report or open a new one."></i></label>
-            <textarea class="form-control" rows="10" data-cy-settings-transformation
-              [formControlName]="transformationKey"></textarea>
-          </div>
+    ^(?!Hello World).*"/>
+          </ff-form-field>
+          <ff-form-field label="Transformation"
+                         help="To see the change of the transformation, please reopen the current report or open a new one.">
+            <textarea ff-textarea rows="10" class="lb-mono" data-cy-settings-transformation
+                      [formControlName]="transformationKey"></textarea>
+          </ff-form-field>
         }
+      </div>
+      <div ff-tab-panel [value]="CLIENT" class="tab-panel">
         @if (activeTab === CLIENT) {
-          <div class="form-group">
-            <label for="openLatestReports">Maximum number of reports shown</label>
-            <div class="input-group">
-              <input data-cy-settings="openLatestReports" type="number" class="form-control" [formControlName]="amountOfRecordsShownKey" id="openLatestReports" />
-            </div>
-          </div>
-          <div class="form-group">
-            <div title="Configure the amount of spacing in the report table">
-              <label>Spacing for report table</label>
-              <select data-cy-settings="spacingDropdown" class="form-control custom-select mr-sm-2"
-                      [formControlName]="tableSpacingKey">
-                @for (option of spacingOptions; track option) {
-                  <option [value]="option"
-                          [selected]="option === clientSettingsService.getTableSpacing()"><span>{{ option }}x</span></option>
-                }
-              </select>
-            </div>
-          </div>
-          <div class="form-group form-check" title="When checked, the report transformation is applied when showing report XML">
-            <input data-cy-settings-transformation-enabled class="form-check-input" type="checkbox" id="transformationEnabled" [formControlName]="transformationEnabledKey">
-            <label class="form-check-label" for="transformationEnabled">
-              Use transformation for report XML
-            </label>
-          </div>
+          <ff-form-field label="Maximum number of reports shown">
+            <input ff-input data-cy-settings="openLatestReports" type="number" [formControlName]="amountOfRecordsShownKey"
+                   id="openLatestReports"/>
+          </ff-form-field>
+          <ff-form-field label="Spacing for report table" title="Configure the amount of spacing in the report table">
+            <ff-select data-cy-settings="spacingDropdown"
+                       [options]="spacingSelectOptions"
+                       [value]="'' + settingsForm.get(tableSpacingKey)!.value"
+                       (valueChange)="setTableSpacing($event)"/>
+          </ff-form-field>
+          <ff-checkbox data-cy-settings-transformation-enabled id="transformationEnabled"
+                       title="When checked, the report transformation is applied when showing report XML"
+                       [formControlName]="transformationEnabledKey" (checkedChange)="formHasChanged()">
+            Use transformation for report XML
+          </ff-checkbox>
         }
       </div>
     </div>
-    <div class="modal-footer">
-      <button data-cy-settings="factoryReset" title="Reset and save factory settings" type="button" class="btn btn-info"
-              (click)="factoryReset()"><i
-        class="fa fa-refresh"></i></button>
-      <button data-cy-settings="revertChanges" title="Revert changes" type="button" class="btn btn-info" (click)="loadSettings()"><i
-        class="fa fa-undo"></i></button>
-      <button data-cy-settings="saveChanges" title="Save changes" type="submit" id="saveTableSettings"
-              class="btn btn-info" (click)="onClickSave()"><i class="fa fa-save"></i></button>
-    </div>
   </form>
-</ng-template>
+  <ng-container footer>
+    <button ff-button variant="ghost" data-cy-settings="factoryReset" title="Reset and save factory settings" type="button"
+            (click)="factoryReset()">
+      <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Factory reset
+    </button>
+    <span class="footer-spacer"></span>
+    <button ff-button variant="secondary" data-cy-settings="revertChanges" title="Revert changes" type="button"
+            (click)="loadSettings()">
+      <i class="bi bi-arrow-90deg-left" aria-hidden="true"></i> Revert
+    </button>
+    <button ff-button variant="primary" data-cy-settings="saveChanges" title="Save changes" type="button"
+            id="saveTableSettings" (click)="onClickSave()">
+      <i class="bi bi-floppy" aria-hidden="true"></i> Save
+    </button>
+  </ng-container>
+</ff-modal>
 
-
-<ng-template #unsavedChangesModal>
-  <div class="modal-header">
-    <h5 class="modal-title">Options</h5>
-  </div>
-  <div class="modal-body">
-    <h3>You have unsaved changes, are you sure you want to close?</h3>
-    <div class="d-flex flex-row justify-content-between">
-      <button data-cy-debug-confirm="save" class="btn btn-success" (click)="saveAndClose()">Save and close</button>
-      <button data-cy-debug-confirm="discard" class="btn btn-outline-danger" (click)="closeWithoutSaving()">Discard and close</button>
-    </div>
-  </div>
-</ng-template>
+<ff-modal title="Options" layout="confirm" role="alertdialog" [open]="unsavedOpen" (openChange)="onUnsavedOpenChange($event)">
+  You have unsaved changes, are you sure you want to close?
+  <ng-container footer>
+    <button ff-button variant="danger-outline" data-cy-debug-confirm="discard" (click)="closeWithoutSaving()">Discard and close</button>
+    <button ff-button variant="primary" data-cy-debug-confirm="save" (click)="saveAndClose()">Save and close</button>
+  </ng-container>
+</ff-modal>

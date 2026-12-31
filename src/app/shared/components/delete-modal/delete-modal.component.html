@@ -1,20 +1,19 @@
-<ng-template #modal let-modal>
-  <div class="modal-header">
-    <h5 class="modal-title" id="cloneModal">{{ deleteQuestion }}</h5>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-  </div>
+<ff-modal
+  layout="confirm"
+  role="alertdialog"
+  [title]="deleteQuestion ?? ''"
+  [open]="isOpen"
+  (openChange)="isOpen = $event"
+>
   @if (!deleteAllReports) {
-    <div class="modal-body">
-      <ul>
-        @for (report of reports; track report.storageId) {
-          <li> [{{ report.storageId }}] {{ report.name }}</li>
-        }
-      </ul>
-    </div>
+    <ul class="report-list">
+      @for (report of reports; track report.storageId) {
+        <li><span class="storage-id">[{{ report.storageId }}]</span> {{ report.name }}</li>
+      }
+    </ul>
   }
-  <div class="modal-footer">
-    <button data-cy-delete-modal="confirm" class="btn btn-info" id="confirmDeletion" (click)="deleteReports()">Yes</button>
-    <button class="btn btn-info" (click)="modal.dismiss()">No</button>
-  </div>
-
-</ng-template>
+  <ng-container footer>
+    <button ff-button variant="secondary" (click)="close()">No</button>
+    <button ff-button variant="danger" data-cy-delete-modal="confirm" id="confirmDeletion" (click)="deleteReports()">Yes</button>
+  </ng-container>
+</ff-modal>

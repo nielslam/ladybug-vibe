@@ -1,7 +1,7 @@
 import { Component, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { catchError, Subscription } from 'rxjs';
 import { animate, style, transition, trigger } from '@angular/animations';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { FfButton, FfIconButton, FfTextInput } from '@frankframework/ui-angular';
 import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
 import { View } from '../../shared/interfaces/view';
@@ -25,7 +25,7 @@ import { ErrorHandling } from '../../shared/classes/error-handling.service';
     ]),
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatAutocompleteModule, FormsModule, TitleCasePipe, ShortenedTableHeaderPipe],
+  imports: [FfButton, FfIconButton, FfTextInput, FormsModule, TitleCasePipe, ShortenedTableHeaderPipe],
 })
 export class FilterSideDrawerComponent implements OnDestroy, OnInit {
   private _currentView: View | undefined;

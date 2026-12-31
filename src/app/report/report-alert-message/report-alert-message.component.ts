@@ -1,3 +1,4 @@
+import { FfTag } from '@frankframework/ui-angular';
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ReportUtil as ReportUtility } from '../../shared/util/report-util';
 import { Report } from '../../shared/interfaces/report';
@@ -7,6 +8,7 @@ import { Checkpoint } from '../../shared/interfaces/checkpoint';
 @Component({
   selector: 'app-report-alert-message',
   standalone: true,
+  imports: [FfTag],
   templateUrl: './report-alert-message.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-alert-message.component.css',

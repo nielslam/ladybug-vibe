@@ -1,113 +1,97 @@
-<div class="table-container">
-  <table data-cy-test="table" mat-table class="test-table" [dataSource]="reports">
-    <ng-container matColumnDef="select">
-      <th mat-header-cell class="table-row-checkbox" *matHeaderCellDef>
-        <input
-          data-cy-test="toggleSelectAll"
-          type="checkbox"
-          title="Select all rows"
-          [checked]="amountOfSelectedReports === reports.length && reports.length !== 0"
-          [disabled]="reports.length === 0"
-          (click)="toggleSelectAll()"
-        />
-      </th>
-      <td mat-cell class="table-row-checkbox" *matCellDef="let report">
-        <input type="checkbox" data-cy-test="selectOne" [checked]="report.checked" (click)="toggleCheck(report)" />
-      </td>
-    </ng-container>
-    <ng-container matColumnDef="storageId">
-      <th mat-header-cell title="Storage Id" *matHeaderCellDef>Storage Id</th>
-      <td data-cy-test-table="storageId" mat-cell title="Storage Id" *matCellDef="let report">
-        {{ report.storageId }}
-      </td>
-    </ng-container>
-    <ng-container matColumnDef="run">
-      <th mat-header-cell title="Run/Open" *matHeaderCellDef>(Re)run/open</th>
-      <td mat-cell title="Run/Open" *matCellDef="let report">
-        <span class="buttons">
-          <button
-            data-cy-test="runReport"
-            title="Run report"
-            class="btn btn-info button-width"
-            (click)="runEvent.next(report)"
-          >
-            <i class="fa fa-play"></i>
-          </button>
-          <button
-            data-cy-test="openReport"
-            title="Open report"
-            class="btn btn-info button-width"
-            (click)="openReport(report.storageId)"
-          >
-            <i class="fa fa-folder-open"></i>
-          </button>
-        </span>
-      </td>
-    </ng-container>
-    <ng-container matColumnDef="name">
-      <th mat-header-cell *matHeaderCellDef>Name</th>
-      <td mat-cell *matCellDef="let report">
-        <span [ngClass]="{ 'path-highlight': report.fullPath }" (click)="changePath.next(report)">{{
-          report.fullPath
-        }}</span>
-        @if (report.fullPath) {
-          <span>&nbsp;</span>
+<ff-table-container class="table-container">
+  <table ff-table dense data-cy-test="table" class="test-table">
+    <thead>
+      <tr ff-header-row data-cy-test="tableHeaderRow">
+        <th ff-header-cell class="col-select">
+          <input
+            class="lb-checkbox"
+            data-cy-test="toggleSelectAll"
+            type="checkbox"
+            title="Select all rows"
+            aria-label="Select all rows"
+            [checked]="amountOfSelectedReports === reports.length && reports.length !== 0"
+            [disabled]="reports.length === 0"
+            (click)="toggleSelectAll()"
+          />
+        </th>
+        @if (showStorageIds) {
+          <th ff-header-cell class="col-id" title="Storage Id">Storage Id</th>
         }
-        {{ report.name }}
-      </td>
-    </ng-container>
-    <ng-container matColumnDef="description">
-      <th mat-header-cell *matHeaderCellDef>Description</th>
-      <td mat-cell *matCellDef="let report">{{ report.description }}</td>
-    </ng-container>
-    <ng-container matColumnDef="variables">
-      <th mat-header-cell *matHeaderCellDef>Variables</th>
-      <td mat-cell *matCellDef="let report">
-        @if (report.variables) {
-          <span data-cy-test="variables" style="white-space: pre-wrap">{{
-            convertToKeyValueFormat(report.variables)
-          }}</span>
-        }
-      </td>
-    </ng-container>
-    <ng-container matColumnDef="runResults">
-      <th mat-header-cell *matHeaderCellDef>Run result</th>
-      <td mat-cell *matCellDef="let report">
-        @if (report.reranReport; as reranReport) {
-          <span data-cy-test="runResult" [id]="'runResult#' + report.storageId" [style.color]="reranReport.color">
-            {{ reranReport.resultString }}
-          </span>
-        }
-        @if (report.error) {
-          <span style="color: red">
-            {{ report.error }}
-          </span>
-        }
-      </td>
-    </ng-container>
-    <ng-container matColumnDef="options">
-      <th mat-header-cell *matHeaderCellDef>Options</th>
-      <td mat-cell *matCellDef="let report">
-        @if (report.reranReport) {
-          <span class="buttons">
-            <button
-              data-cy-test="replaceReport"
-              class="btn btn-info"
-              title="Replace report"
-              disabled
-              (click)="replaceReport(report)"
-            >
-              Replace
-            </button>
-            <button data-cy-test="compareReport" class="btn btn-info" title="Compare" (click)="compareReports(report)">
-              Compare
-            </button>
-          </span>
-        }
-      </td>
-    </ng-container>
-
-    <tr data-cy-test="tableHeaderRow" mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr data-cy-test="tableRow" mat-row *matRowDef="let report; columns: displayedColumns"></tr>
+        <th ff-header-cell class="col-run" title="Run/Open">(Re)run/open</th>
+        <th ff-header-cell>Name</th>
+        <th ff-header-cell>Description</th>
+        <th ff-header-cell>Variables</th>
+        <th ff-header-cell>Run result</th>
+        <th ff-header-cell>Options</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (report of reports; track report.storageId) {
+        <tr ff-row data-cy-test="tableRow" [class.is-selected]="report.checked">
+          <td ff-cell class="col-select">
+            <input
+              class="lb-checkbox"
+              type="checkbox"
+              data-cy-test="selectOne"
+              [attr.aria-label]="'Select ' + report.name"
+              [checked]="report.checked"
+              (click)="toggleCheck(report)"
+            />
+          </td>
+          @if (showStorageIds) {
+            <td ff-cell kind="mono" data-cy-test-table="storageId" title="Storage Id">{{ report.storageId }}</td>
+          }
+          <td ff-cell title="Run/Open">
+            <span class="lb-row buttons">
+              <button ff-icon-button data-cy-test="runReport" variant="ghost" size="sm" label="Run report"
+                      [ff-tooltip]="'Run report'" (click)="runEvent.next(report)">
+                <i class="bi bi-play-fill" aria-hidden="true"></i>
+              </button>
+              <button ff-icon-button data-cy-test="openReport" variant="ghost" size="sm" label="Open report"
+                      [ff-tooltip]="'Open report'" (click)="openReport(report.storageId)">
+                <i class="bi bi-folder2-open" aria-hidden="true"></i>
+              </button>
+            </span>
+          </td>
+          <td ff-cell kind="strong" class="col-name">
+            @if (report.fullPath) {
+              <button type="button" class="path-highlight" [title]="'Go to folder ' + report.fullPath"
+                      (click)="changePath.next(report)">{{ report.fullPath }}</button>
+              <span>&nbsp;</span>
+            }
+            {{ report.name }}
+          </td>
+          <td ff-cell kind="muted" class="col-text">{{ report.description }}</td>
+          <td ff-cell class="col-text">
+            @if (report.variables) {
+              <span data-cy-test="variables" class="variables lb-mono">{{ convertToKeyValueFormat($any(report.variables)) }}</span>
+            }
+          </td>
+          <td ff-cell class="col-text">
+            @if (report.reranReport; as reranReport) {
+              <span data-cy-test="runResult" class="run-result"
+                    [class.lb-status-success]="reranReport.color === 'green'"
+                    [class.lb-status-error]="reranReport.color !== 'green'"
+                    [id]="'runResult#' + report.storageId">
+                {{ reranReport.resultString }}
+              </span>
+            }
+            @if (report.error) {
+              <span class="run-result lb-status-error">{{ report.error }}</span>
+            }
+          </td>
+          <td ff-cell>
+            @if (report.reranReport) {
+              <span class="lb-row buttons">
+                <button ff-button data-cy-test="replaceReport" variant="secondary" size="sm" title="Replace report"
+                        disabled (click)="replaceReport(report)">Replace</button>
+                <button ff-button data-cy-test="compareReport" variant="secondary" size="sm" title="Compare"
+                        (click)="compareReports(report)">Compare</button>
+              </span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
   </table>
-</div>
+</ff-table-container>

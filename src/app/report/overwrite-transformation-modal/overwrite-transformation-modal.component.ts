@@ -1,21 +1,38 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { Component, ChangeDetectionStrategy, output } from '@angular/core';
+import { FfButton, FfModal } from '@frankframework/ui-angular';
 
+/**
+ * Was opened through MatDialog; now an ff-modal in the template of the parent. The parent calls `open()` and
+ * listens to `closed` (true: overwrite), which replaces `afterClosed()` of the dialog.
+ */
 @Component({
   selector: 'app-overwrite-transformation-modal',
   standalone: true,
+  imports: [FfModal, FfButton],
   templateUrl: './overwrite-transformation-modal.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './overwrite-transformation-modal.component.css',
 })
 export class OverwriteTransformationComponent {
-  dialogReference = inject(MatDialogRef<OverwriteTransformationComponent>);
+  readonly closed = output<boolean>();
+  protected isOpen = false;
+
+  open(): void {
+    this.isOpen = true;
+  }
 
   onConfirm(): void {
-    this.dialogReference.close(true);
+    this.close(true);
   }
 
   onNoConfirm(): void {
-    this.dialogReference.close(false);
+    this.close(false);
+  }
+
+  private close(choice: boolean): void {
+    if (this.isOpen) {
+      this.isOpen = false;
+      this.closed.emit(choice);
+    }
   }
 }

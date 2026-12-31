@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Component, EventEmitter, inject, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component, EventEmitter, inject, Output, ChangeDetectionStrategy } from '@angular/core';
+import { FfButton, FfFormField, FfModal, FfTextarea } from '@frankframework/ui-angular';
 import { Report } from '../../shared/interfaces/report';
 import { HttpService } from '../../shared/services/http.service';
 import { FormsModule, ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
@@ -16,12 +16,11 @@ import { TestListItem } from '../../shared/interfaces/test-list-item';
   styleUrls: ['./clone-modal.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule, FormsModule, FfModal, FfFormField, FfTextarea, FfButton],
 })
 export class CloneModalComponent {
   @Output() cloneReportEvent = new EventEmitter<any>();
-  @ViewChild('modal') modal?: any;
-  activeModal?: NgbActiveModal;
+  isOpen = false;
   report: Report = {} as Report;
   currentView = {
     storageName: 'Test',
@@ -31,7 +30,6 @@ export class CloneModalComponent {
     message: new UntypedFormControl(''),
   });
 
-  private modalService = inject(NgbModal);
   private httpService = inject(HttpService);
   private errorHandler = inject(ErrorHandling);
   private toastService = inject(ToastService);
@@ -44,9 +42,13 @@ export class CloneModalComponent {
         next: (report: Report) => {
           this.report = report;
           this.variablesForm.get('message')?.setValue(this.report.inputCheckpoint?.message);
-          this.activeModal = this.modalService.open(this.modal);
+          this.isOpen = true;
         },
       });
+  }
+
+  close(): void {
+    this.isOpen = false;
   }
 
   generateClones(): void {
@@ -61,7 +63,7 @@ export class CloneModalComponent {
         next: (): void => {
           this.cloneReportEvent.emit();
           this.toastService.showSuccess('Report cloned!');
-          this.activeModal?.dismiss();
+          this.close();
         },
       });
   }

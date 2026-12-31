@@ -1,58 +1,45 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { FfToasts } from '@frankframework/ui-angular';
 import { ToastComponent } from './toast.component';
 import { ToastService } from '../../services/toast.service';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { of } from 'rxjs';
-import { DebugElement, NO_ERRORS_SCHEMA } from '@angular/core';
 import { Toast } from '../../interfaces/toast';
-import { By } from '@angular/platform-browser';
-import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('ToastComponent', () => {
   let component: ToastComponent;
   let fixture: ComponentFixture<ToastComponent>;
-  let mockToastService: jasmine.SpyObj<ToastService>;
-  let mockNgbModal: jasmine.SpyObj<NgbModal>;
+  let toasts: FfToasts;
 
   beforeEach(async () => {
-    mockToastService = jasmine.createSpyObj('ToastService', ['toastObservable']);
+    const mockToastService = jasmine.createSpyObj('ToastService', ['toastObservable']);
     mockToastService.toastObservable = of({
-      title: 'Test Toast',
-      message: 'Detailed error message',
+      message: 'Something failed',
       detailed: 'Detailed error message',
       type: 'danger',
     } as Toast);
 
-    mockNgbModal = jasmine.createSpyObj('NgbModal', ['open']);
-
     await TestBed.configureTestingModule({
       imports: [ToastComponent],
-      providers: [
-        provideHttpClient(withXhr(), withInterceptorsFromDi()),
-        provideHttpClientTesting(),
-        { provide: ToastService, useValue: mockToastService },
-        { provide: NgbModal, useValue: mockNgbModal },
-      ],
-      schemas: [NO_ERRORS_SCHEMA],
+      providers: [{ provide: ToastService, useValue: mockToastService }],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
+    toasts = TestBed.inject(FfToasts);
+    spyOn(toasts, 'show').and.callThrough();
     fixture = TestBed.createComponent(ToastComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should open modal when a toast with detailed message is clicked', () => {
-    const toastDebugElement: DebugElement = fixture.debugElement.query(By.css('ngb-toast'));
+  it('shows a library toast for each Ladybug toast', () => {
+    expect(toasts.show).toHaveBeenCalledWith(
+      jasmine.objectContaining({ status: 'error', title: 'Something failed', duration: 0 }),
+    );
+  });
 
-    // Simulate click on the toast item
-    toastDebugElement.triggerEventHandler('click', null);
-
-    // Assert that the modal opens and the selectedAlert is set correctly
-    expect(mockNgbModal.open).toHaveBeenCalledWith(component.modal, {
-      size: 'lg',
-    });
+  it('opens the details dialog from the Details action of an error with details', () => {
+    const options = (toasts.show as jasmine.Spy).calls.mostRecent().args[0];
+    expect(options.action.label).toBe('Details');
+    options.action.onAction();
+    expect(component.detailsOpen).toBeTrue();
+    expect(component.selected?.detailed).toBe('Detailed error message');
   });
 });

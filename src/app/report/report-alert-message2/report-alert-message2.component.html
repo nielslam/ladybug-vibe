@@ -1,54 +1,54 @@
 @if (labels !== undefined) {
-  <div class="mb-2 mx-1">
+  <div class="labels">
     @if (labels.isReadOnly) {
-      <div class="btn btn-static px-2" title="You can edit but not save this form">
+      <ff-tag tone="warning" title="You can edit but not save this form">
         Read only
-      </div>
+      </ff-tag>
     }
 
     @if (labels.isEdited) {
-      <div class="btn btn-static px-2">
+      <ff-tag tone="neutral">
         Edited
-      </div>
+      </ff-tag>
     }
 
     @if (labels.isMessageNull) {
-      <div class="btn btn-static px-2">
+      <ff-tag tone="neutral">
         Message is null
-      </div>
+      </ff-tag>
     }
 
     @if (labels.isMessageEmpty) {
-      <div class="btn btn-static px-2">
+      <ff-tag tone="neutral">
         Message is empty string
-      </div>
+      </ff-tag>
     }
 
     @if (labels.stubbed) {
-      <div class="btn btn-static px-2">
+      <ff-tag tone="neutral">
         Message is stubbed
-      </div>
+      </ff-tag>
     }
 
     @if (labels.encoding !== undefined) {
       @if (labels.messageClassName) {
-        <div class="btn btn-static px-2 text-break">
+        <ff-tag tone="neutral">
           Message of type {{ labels.messageClassName }} is encoded to string using {{ labels.encoding }}
-        </div>
+        </ff-tag>
       } @else {
-        Message is encoded to string using {{ labels.encoding }}
+        <ff-tag tone="neutral">Message is encoded to string using {{ labels.encoding }}</ff-tag>
       }
     }
     @if (labels.charactersRemoved > 0) {
-      <div class="btn btn-static px-2">
+      <ff-tag tone="neutral">
         Message is truncated ({{ labels.charactersRemoved }} characters removed)
-      </div>
+      </ff-tag>
     }
 
     @if (labels.stubNotFound) {
-      <div class="btn btn-static px-2">
+      <ff-tag tone="neutral">
         Could not find stub message for {{ labels.stubNotFound }}
-      </div>
+      </ff-tag>
     }
   </div>
 }

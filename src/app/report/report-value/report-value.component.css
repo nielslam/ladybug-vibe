@@ -1,25 +1,58 @@
-.variablesLabel {
-  vertical-align: top;
+.report-value {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-space-3);
+  padding: var(--ff-space-2) var(--ff-space-3);
+  min-width: 0;
 }
 
-textarea {
-  height: 100px;
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--ff-space-3);
 }
 
-.is-invalid {
-  border-color: red;
+.section-label {
+  font-size: var(--ff-text-size-small, var(--ff-font-size-12));
+  font-weight: var(--ff-font-weight-semibold);
+  color: var(--ff-color-text-primary);
 }
 
-#copyTransformationButton {
-  margin-left: 10px;
-  margin-bottom: 5px;
+.variables {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-space-2);
+}
+
+.variable-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2rem;
+  gap: var(--ff-space-2);
+  align-items: center;
+  max-width: 48rem;
+}
+
+.variable-error {
+  font-size: var(--ff-font-size-12);
+  color: var(--ff-color-status-error-fg);
+}
+
+.editor-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-space-2);
+}
+
+.editor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ff-space-3);
 }
 
 .monaco-area {
   resize: vertical;
   overflow: auto;
-}
-
-#reportXmlHeader {
-  margin-bottom: 8px;
+  border: 1px solid var(--ff-color-border-default);
+  border-radius: var(--ff-radius-md);
 }

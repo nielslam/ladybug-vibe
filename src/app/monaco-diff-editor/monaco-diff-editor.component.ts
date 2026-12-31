@@ -1,5 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="../../../node_modules/monaco-editor/monaco.d.ts" />
+import { ThemeService } from '../shared/services/theme.service';
 import {
   AfterViewInit,
   Component,
@@ -133,7 +134,10 @@ export class MonacoDiffEditor implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private initializeMonaco(): void {
-    this.diffEditor = monaco.editor.createDiffEditor(this.diffEditorContainer.nativeElement, this.options);
+    this.diffEditor = monaco.editor.createDiffEditor(this.diffEditorContainer.nativeElement, {
+      ...this.options,
+      theme: ThemeService.monacoTheme(),
+    });
     this.diffEditorSubject.next(this.diffEditor);
   }
 

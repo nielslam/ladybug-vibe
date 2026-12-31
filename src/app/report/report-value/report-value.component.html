@@ -1,4 +1,4 @@
-<div [style.height]="height + 'px'">
+<div class="report-value" [style.height]="height + 'px'">
   <app-report-buttons
     [state$]="buttonStateSubject"
     [originalReportStubStrategy$]="originalReportStubStrategySubject"
@@ -11,65 +11,62 @@
   @if (metadataTableVisible && report !== undefined) {
     <app-report-metadata-table2 [report]="report"></app-report-metadata-table2>
   }
-  <div class="form-group">
-    <label class="mb-2 mx-1">Name</label>
-    <input 
-      [(ngModel)]="editedName" data-cy-element-name="name" class="form-control mb-2 mx-1" placeholder="Name" (input)="onInputChange()">
+  <div class="fields">
+    <ff-form-field label="Name">
+      <input ff-input [(ngModel)]="editedName" data-cy-element-name="name" placeholder="Name" (input)="onInputChange()">
+    </ff-form-field>
+    <ff-form-field label="Description">
+      <input ff-input data-cy-element-name="description" [(ngModel)]="editedDescription" placeholder="Description" (input)="onInputChange()">
+    </ff-form-field>
+    <ff-form-field label="Path">
+      <input ff-input [(ngModel)]="editedPath" placeholder="/path/to/report/" (input)="onInputChange()">
+    </ff-form-field>
   </div>
-  <div class="form-group">
-    <label class="mb-2 mx-1">Description</label>
-    <input data-cy-element-name="description" [(ngModel)]="editedDescription" class="form-control mb-2 mx-1" placeholder="Description" (input)="onInputChange()">
-  </div>
-  <div class="form-group">
-    <label class="mb-2 mx-1">Path</label>
-    <input [(ngModel)]="editedPath" class="form-control mb-2 mx-1" placeholder="/path/to/report/" (input)="onInputChange()">
-  </div>
-  <table class="mb-2 mx-1">
-    <tr>
-      <td class="variablesLabel">Variables:</td>
-      <td>
-        @for (variable of editedVariables; track index; let index = $index) {
-          <div class="form-group row">
-            <div class="col-sm-5">
-              <input
-                data-cy-element-name="variableName"
-                [(ngModel)]="variable.name"
-                [ngClass]="{'is-invalid': duplicateVariables.has(index)}"
-                class="form-control" placeholder="Name"
-                (input)="onInputChange()"
-                (blur)="addEmptyVariableWhenNeeded()">
-            </div>
-            <div class="col-sm-5">
-              <input
-                data-cy-element-name="variableValue"
-                [(ngModel)]="variable.value"
-                [ngClass]="{'is-invalid': duplicateVariables.has(index)}"
-                class="form-control"
-                placeholder="Value"
-                (input)="onInputChange()">
-            </div>
-            @if (index < editedVariables.length - 1) {
-              <div class="col-sm-2">
-                <button type="button" class="btn btn-danger"><i class="fa fa-trash" (click)="removeVariable(index)"></i></button>
-              </div>
-            }
-          </div>
+  <div class="variables" role="group" aria-labelledby="variablesLabel">
+    <div id="variablesLabel" class="section-label">Variables</div>
+    @for (variable of editedVariables; track index; let index = $index) {
+      <div class="variable-row">
+        <input
+          ff-input
+          data-cy-element-name="variableName"
+          [(ngModel)]="variable.name"
+          [aria-invalid]="duplicateVariables.has(index)"
+          [attr.aria-label]="'Variable name ' + (index + 1)"
+          placeholder="Name"
+          (input)="onInputChange()"
+          (blur)="addEmptyVariableWhenNeeded()">
+        <input
+          ff-input
+          data-cy-element-name="variableValue"
+          [(ngModel)]="variable.value"
+          [aria-invalid]="duplicateVariables.has(index)"
+          [attr.aria-label]="'Variable value ' + (index + 1)"
+          placeholder="Value"
+          (input)="onInputChange()">
+        @if (index < editedVariables.length - 1) {
+          <button ff-icon-button variant="danger" size="sm" label="Remove variable" (click)="removeVariable(index)">
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </button>
+        } @else {
+          <span class="variable-spacer"></span>
         }
-      </td>
-    </tr>
-  </table>
-  <div id="form-group-transformation" class="form-group">
-    <div class="d-flex flex-row align-items-center">
-      <label class="mb-2 mx-1">Transformation</label>
-      <button id="copyTransformationButton"
+      </div>
+    }
+    @if (duplicateVariables.size > 0) {
+      <div class="variable-error" role="alert">Variable names must be unique</div>
+    }
+  </div>
+  <div id="form-group-transformation" class="editor-section">
+    <div class="editor-header">
+      <span class="section-label" id="transformationLabel">Transformation</span>
+      <button ff-button variant="secondary" size="sm" id="copyTransformationButton"
         data-cy-copy-transformation-to-report-form
-        class="btn btn-info h-fit"
         title="Overwrite with default"
         (click)="onOverwriteTransformation()">
         Overwrite with default
       </button>
     </div>
-    <div class="monaco-area mb-2 mx-1" [style.height]="monacoEditorInitialHeight + 'px'">
+    <div class="monaco-area" [style.height]="monacoEditorInitialHeight + 'px'">
       <app-monaco-editor
         data-cy-element-name="reportTransformationEditor"
         [options]="monacoOptions"
@@ -78,14 +75,19 @@
         (actualEditorContentsChange)="onTransformationEdited($event)"/>
     </div>
   </div>
-  <div id="reportXmlHeader">Report XML</div>
-  <div class="monaco-area" [style.height]="monacoEditorInitialHeight + 'px'">
-    <app-monaco-editor
-      data-cy-element-name="reportXmlEditor"
-      [options]="monacoOptions"
-      [editorContentRequest$]="reportContentRequestSubject"
-      [readOnlyRequest$]="reportReadOnlySubject">
-    </app-monaco-editor>
+  <div class="editor-section">
+    <div class="editor-header">
+      <span class="section-label" id="reportXmlHeader">Report XML</span>
+    </div>
+    <div class="monaco-area" [style.height]="monacoEditorInitialHeight + 'px'">
+      <app-monaco-editor
+        data-cy-element-name="reportXmlEditor"
+        [options]="monacoOptions"
+        [editorContentRequest$]="reportContentRequestSubject"
+        [readOnlyRequest$]="reportReadOnlySubject">
+      </app-monaco-editor>
+    </div>
   </div>
 </div>
 <app-difference-modal (saveChangesEvent)="requestSave()"></app-difference-modal>
+<app-overwrite-transformation-modal (closed)="onOverwriteTransformationClosed($event)"></app-overwrite-transformation-modal>

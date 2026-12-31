@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --proxy-config src/proxy.conf.json",
+    "start": "ng serve",
     "startWithFF": "ng serve --proxy-config src/proxy.ff.conf.json --host 0.0.0.0",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
@@ -16,7 +16,9 @@
     "e2e-interactive-jar": "cypress open --config baseUrl=http://localhost/ladybug/",
     "e2e-jar": "cypress run --config baseUrl=http://localhost/ladybug/",
     "lint": "npx eslint",
-    "lintQuiet": "npx eslint --quiet"
+    "lintQuiet": "npx eslint --quiet",
+    "startUpstream": "ng serve --proxy-config src/proxy.conf.json",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@angular/animations": "~22.3.4",
@@ -26,23 +28,14 @@
     "@angular/core": "~22.3.4",
     "@angular/forms": "~22.3.4",
     "@angular/localize": "~22.3.4",
-    "@angular/material": "~22.3.6",
     "@angular/platform-browser": "~22.3.4",
     "@angular/platform-browser-dynamic": "~22.3.4",
     "@angular/router": "~22.3.4",
-    "@ng-bootstrap/ng-bootstrap": "^21.0.0",
-    "@popperjs/core": "^2.11.8",
-    "ace-builds": "^1.43.6",
     "angular-split": "^20.0.0",
-    "bootstrap": "5.3.8",
     "bootstrap-icons": "^1.13.1",
-    "bower": "1.8.14",
-    "chai-colors": "^1.0.1",
     "diff-match-patch": "1.0.5",
-    "font-awesome": "^4.7.0",
     "monaco-editor": "0.55.1",
     "ng-simple-file-tree": "0.1.30",
-    "path": "^0.12.7",
     "rxjs": "7.8.2",
     "tslib": "2.8.1",
     "xml-beautifier": "0.5.0",
@@ -62,7 +55,6 @@
     "@angular/compiler-cli": "~22.3.4",
     "@eslint/js": "^9.39.5",
     "@prettier/plugin-xml": "^3.4.2",
-    "@types/bootstrap": "^5.2.10",
     "@types/diff-match-patch": "1.0.36",
     "@types/jasmine": "6.0.0",
     "@types/node": "26.6.3",
@@ -85,7 +77,8 @@
     "prettier": "^3.7.3",
     "prettier-plugin-autocorrect": "^0.4.3",
     "start-server-and-test": "^3.0.12",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "@playwright/test": "1.65.2"
   },
   "repository": {
     "url": "https://github.com/nielslam/ladybug-vibe"

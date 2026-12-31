@@ -1,33 +1,70 @@
-input[type='text'] {
-  width: 30px;
-  height: 30px;
-  box-sizing: border-box;
-  border: 2px solid #ccc;
-  border-radius: 4px;
-  font-size: 16px;
-  background-color: white;
-  font-family: FontAwesome;
-  background-position: 10px 10px;
-  background-repeat: no-repeat;
-  -webkit-transition: width 0.4s ease-in-out;
-  transition: width 0.4s ease-in-out;
-}
-
-input[type='text']:focus {
-  width: 100%;
-}
-
 .button-row {
   position: sticky;
-  display: flex;
-  width: 100%;
-  flex-direction: row;
-  align-items: center;
-  margin: 0 0.25rem 0.5rem 0;
-  gap: 0 0.25rem;
   top: 0;
-  padding: 0.25rem;
-  /*padding-bottom: 0.25rem;*/
-  background-color: white;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--ff-space-1);
+  padding: var(--ff-space-1);
+  background-color: var(--ff-color-bg-surface);
+  border-bottom: 1px solid var(--ff-color-border-default);
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 6rem;
+  max-width: 20rem;
+}
+
+.search-icon {
+  position: absolute;
+  left: var(--ff-space-2);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ff-color-text-muted);
+  pointer-events: none;
+  font-size: var(--ff-font-size-12);
+}
+
+.search-field .search-input {
+  width: 100%;
+  padding-left: calc(var(--ff-space-2) + 1.25em);
+}
+
+.tree-wrapper {
+  padding: var(--ff-space-1) var(--ff-space-1) var(--ff-space-6);
+  color: var(--ff-color-text-primary);
+  font-size: var(--ff-text-size-body);
+}
+
+/*
+ * ng-simple-file-tree blijft (geen ff-tree met lazy rapport-checkpoints, zoeken en paden). Zijn eigen CSS heeft vaste
+ * kleuren (lichtgrijze lijnen, gele selectie); hier op tokens, met wat extra specificiteit zodat dit wint.
+ */
+.tree-wrapper ::ng-deep .sft-item.sft-item {
+  border-radius: var(--ff-radius-sm, 4px);
+  padding-block: 1px;
+}
+
+.tree-wrapper ::ng-deep .sft-item.sft-item:hover {
+  background-color: var(--ff-color-bg-hover);
+}
+
+.tree-wrapper ::ng-deep .sft-item.sft-item-selected,
+.tree-wrapper ::ng-deep .sft-item.sft-item-selected:hover {
+  background-color: var(--lb-highlight-bg);
+  color: var(--lb-highlight-fg);
+}
+
+.tree-wrapper ::ng-deep .sft-item-vertical-line.sft-item-vertical-line {
+  background-color: var(--ff-color-border-default);
+}
+
+.tree-wrapper ::ng-deep .sft-icon {
+  color: var(--ff-color-text-secondary);
+}
+
+.tree-wrapper ::ng-deep .sft-item-selected .sft-icon {
+  color: inherit;
 }

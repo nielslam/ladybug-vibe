@@ -1,7 +1,13 @@
 :host {
+  display: block;
   height: 100%;
   resize: vertical;
   overflow: auto;
+}
+
+:host:focus-within {
+  outline: 2px solid var(--ff-color-focus-ring);
+  outline-offset: -2px;
 }
 
 .diff-editor {

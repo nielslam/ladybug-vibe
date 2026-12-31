@@ -1,6 +1,18 @@
-import { Component, inject, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import {
+  FfButton,
+  FfCheckbox,
+  FfFormField,
+  FfModal,
+  FfSelect,
+  FfTab,
+  FfTabList,
+  FfTabPanel,
+  FfTabs,
+  FfTextarea,
+  FfTextInput,
+} from '@frankframework/ui-angular';
 import { ServerSettings, SettingsService } from '../../shared/services/settings.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { ClientSettingsService } from '../../shared/services/client.settings.service';
@@ -11,16 +23,25 @@ import { ClientSettingsService } from '../../shared/services/client.settings.ser
   styleUrls: ['./table-settings-modal.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+    FfModal,
+    FfButton,
+    FfCheckbox,
+    FfFormField,
+    FfSelect,
+    FfTabs,
+    FfTabList,
+    FfTab,
+    FfTabPanel,
+    FfTextarea,
+    FfTextInput,
+  ],
 })
 export class TableSettingsModalComponent implements OnInit {
-  @ViewChild('modal') protected settingsModalElement!: TemplateRef<HTMLElement>;
-  @ViewChild('unsavedChangesModal')
-  protected unsavedChangesModalElement!: TemplateRef<HTMLElement>;
-
   // Cannot be defined after protected members because they
   // are used to initialize the protected members.
-  private modalService = inject(NgbModal);
+  private changeDetectorRef = inject(ChangeDetectorRef);
   public clientSettingsService = inject(ClientSettingsService);
   public serverSettingsService = inject(SettingsService);
   private toastService = inject(ToastService);
@@ -36,6 +57,14 @@ export class TableSettingsModalComponent implements OnInit {
   protected readonly transformationEnabledKey: string = 'transformationEnabled';
 
   protected readonly spacingOptions: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  protected readonly spacingSelectOptions = this.spacingOptions.map((option) => ({
+    value: `${option}`,
+    label: `${option}x`,
+  }));
+  protected readonly generatorOptions = [
+    { value: 'false', label: 'Disabled' },
+    { value: 'true', label: 'Enabled' },
+  ];
 
   protected readonly GLOBAL = 'Everyone';
   protected readonly CLIENT = 'Personal';
@@ -49,8 +78,8 @@ export class TableSettingsModalComponent implements OnInit {
     [this.transformationKey]: new FormControl(''),
   });
 
-  private activeSettingsModal?: NgbActiveModal;
-  private activeUnsavedChangesModal?: NgbActiveModal;
+  protected settingsOpen = false;
+  protected unsavedOpen = false;
 
   protected activeTab: string = this.GLOBAL;
 
@@ -60,14 +89,45 @@ export class TableSettingsModalComponent implements OnInit {
 
   async open(): Promise<void> {
     await this.loadSettings();
-    this.activeSettingsModal = this.modalService.open(this.settingsModalElement);
+    this.settingsOpen = true;
+    this.changeDetectorRef.markForCheck();
   }
 
   closeSettingsModal(): void {
+    this.settingsOpen = false;
     if (this.unsavedChanges) {
-      this.activeUnsavedChangesModal = this.modalService.open(this.unsavedChangesModalElement, { backdrop: 'static' });
+      this.unsavedOpen = true;
+    }
+    this.changeDetectorRef.markForCheck();
+  }
+
+  /** Escape, the close button or the backdrop of the settings modal. */
+  protected onSettingsOpenChange(open: boolean): void {
+    if (open) {
+      this.settingsOpen = true;
     } else {
-      this.activeSettingsModal?.close();
+      this.closeSettingsModal();
+    }
+  }
+
+  /** Escape on the unsaved-changes question: back to editing. */
+  protected onUnsavedOpenChange(open: boolean): void {
+    if (!open && this.unsavedOpen) {
+      this.unsavedOpen = false;
+      this.settingsOpen = true;
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+
+  protected setGeneratorEnabled(value: string | null): void {
+    this.settingsForm.get(this.generatorEnabledKey)?.setValue(value === 'true');
+    this.formHasChanged();
+  }
+
+  protected setTableSpacing(value: string | null): void {
+    if (value !== null) {
+      this.settingsForm.get(this.tableSpacingKey)?.setValue(+value);
+      this.formHasChanged();
     }
   }
 
@@ -193,29 +253,26 @@ export class TableSettingsModalComponent implements OnInit {
   protected async saveAndClose(): Promise<void> {
     if (this.checkTransformationNotCleared()) {
       await this.save();
-      this.activeUnsavedChangesModal?.close();
+      this.unsavedOpen = false;
       this.closeSettingsModal();
     } else {
-      this.activeUnsavedChangesModal?.close();
+      // Back to the settings, where the transformation was put back.
+      this.unsavedOpen = false;
+      this.settingsOpen = true;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
   protected async closeWithoutSaving(): Promise<void> {
     await this.loadSettings();
-    this.activeUnsavedChangesModal?.close();
+    this.unsavedOpen = false;
     this.closeSettingsModal();
   }
 
-  getNavClasses(tab: string): string[] {
-    const result = ['nav-link'];
-    if (tab === this.activeTab) {
-      result.push('active');
+  selectNav(tab: string | null | undefined): void {
+    if (tab) {
+      this.activeTab = tab;
     }
-    return result;
-  }
-
-  selectNav(tab: string): void {
-    this.activeTab = tab;
   }
 
   private disableForObserver(f: AbstractControl): void {

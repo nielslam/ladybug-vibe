@@ -1,205 +1,153 @@
-@import 'bootstrap/dist/css/bootstrap.min.css';
-@import 'bootstrap-icons/font/bootstrap-icons.css';
+/*
+ * Ladybug Vibe — Ladybug op de WeAreFrank / Frank!Framework UI-library.
+ *
+ * Lagen: de library (precompiled ui.css: Tailwind-preflight in `base`, componentklassen in `utilities`)
+ * met daartussen `app` voor onze eigen globale element- en klassestijlen. Zo wint een library-component
+ * (`button[ff-button]`) altijd van onze algemene regels, en winnen onze regels van de preflight.
+ * Scoped componentstijlen (ongelaagd) winnen van alles.
+ *
+ * Bootstrap, ng-bootstrap, Angular Material-thema's en Font Awesome zijn weg. Iconen komen uit
+ * bootstrap-icons (alleen het icoonfont, `bi bi-*`): de library heeft maar een handvol Lucide-iconen
+ * (docs/knelpunten.md).
+ */
+@layer properties, theme, base, app, components, utilities;
+@import '@frankframework/ui-styles/fonts.css';
+@import '@frankframework/ui-styles/ui.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css' layer(app);
 
-* {
-  --bs-table-bg: rgb(195, 230, 203);
-  --bs-gutter-x: 0;
+/* Eigen tokens bovenop de library: statuskleuren van rapporten en de splitter. */
+:root {
+  --lb-status-success-bg: var(--ff-color-status-success-bg);
+  --lb-status-success-fg: var(--ff-color-status-success-fg);
+  --lb-status-error-bg: var(--ff-color-status-error-bg);
+  --lb-status-error-fg: var(--ff-color-status-error-fg);
+  --lb-status-null-bg: var(--ff-color-bg-subtle);
+  --lb-status-null-fg: var(--ff-color-text-secondary);
+  --lb-highlight-bg: var(--ff-color-nav-selected-bg);
+  --lb-highlight-fg: var(--ff-color-nav-selected-fg);
+  --lb-gutter: var(--ff-color-border-default);
+  --lb-gutter-hover: var(--ff-color-border-strong);
 }
 
-.modal-header {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
+@layer app {
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--ff-color-bg-canvas);
+    color: var(--ff-color-text-primary);
+    font-family: var(--ff-font-family-sans);
+    font-size: var(--ff-text-size-body);
+    line-height: 1.4;
+  }
+
+  /* Kale knoppen zonder library-attribuut (boomknoppen, rijen) erven de tekst. */
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ff-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Kleine hulpklassen die in meerdere schermen terugkomen. */
+  .lb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ff-space-2);
+  }
+
+  .lb-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ff-space-2);
+  }
+
+  .lb-muted {
+    color: var(--ff-color-text-secondary);
+  }
+
+  .lb-mono {
+    font-family: var(--ff-font-family-mono);
+  }
+
+  .lb-separator {
+    width: 1px;
+    align-self: stretch;
+    background: var(--ff-color-border-default);
+    margin: 0 var(--ff-space-1);
+  }
+
+  .lb-status-success {
+    background: var(--lb-status-success-bg);
+    color: var(--lb-status-success-fg);
+  }
+
+  .lb-status-error {
+    background: var(--lb-status-error-bg);
+    color: var(--lb-status-error-fg);
+  }
+
+  .lb-status-null {
+    background: var(--lb-status-null-bg);
+    color: var(--lb-status-null-fg);
+  }
+
+  /* angular-split blijft (ff-split-view kent geen geneste of meer dan twee panes): op tokens. */
+  .as-split-gutter {
+    background-color: var(--lb-gutter) !important;
+    flex-basis: 4px !important;
+  }
+
+  .as-split-gutter:hover,
+  .as-split-gutter:focus-visible {
+    background-color: var(--lb-gutter-hover) !important;
+  }
+
+  .as-split-gutter-icon {
+    background-image: none !important;
+  }
+
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
+  [appCopiedTooltip] {
+    position: relative;
+  }
+
+  .authorization-warning {
+    color: var(--ff-color-status-error-fg);
+    overflow-wrap: break-word;
+    margin: var(--ff-space-2) 0;
+  }
 }
 
-body {
-  font-family:
-    'open sans', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
-  font-size: 0.7rem !important;
-  line-height: 1 !important;
-  background-color: #f3f3f4 !important;
-  position: relative;
-}
+@layer app {
+  /* Iconen in de rapportboom (simple-file-tree-util, checkpoint-type). */
+  .icon-size {
+    font-size: var(--ff-font-size-13);
+  }
 
-html,
-body {
-  height: 100%;
-  margin: 0;
-}
-
-label {
-  display: inline-block;
-  margin-bottom: .5rem;
-}
-
-#ladybug-tabs {
-  display: flex;
-  flex-grow: 0;
-  flex-flow: column;
-  height: 99.5vh;
-  overflow: hidden;
-}
-
-.tab-content {
-  height: 100% !important;
-  min-height: 0 !important;
-}
-
-.tab-content > .active {
-  height: 100% !important;
-}
-
-.btn {
-  font-size: 0.7rem !important;
-}
-
-.form-control {
-  font-size: 0.7rem !important;
-}
-
-.form-select {
-  font-size: 0.7rem !important;
-}
-
-.form-group {
-  margin-bottom: 1rem;
-}
-
-.input-group-text {
-  font-size: 0.7rem !important;
-}
-
-.btn-info:hover,
-.btn-info:focus,
-.btn-info:active,
-.btn-info.active,
-.open .dropdown-toggle.btn-info,
-.btn-info:active:focus,
-.btn-info:active:hover,
-.btn-info.active:hover,
-.btn-info.active:focus {
-  background-color: #21b9bb;
-  border-color: #21b9bb;
-  outline: none !important;
-}
-
-.btn-close:focus {
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-.row {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  background-color: white;
-}
-
-.btn-info {
-  border: 1px;
-  background-color: #1ab394 !important;
-  border-color: #1ab394 !important;
-  --bs-btn-color: #fff;
-}
-
-.btn-info:focus {
-  outline: none !important;
-  box-shadow: null !important;
-  background-color: #23c6c8 !important;
-}
-
-.btn-info:hover {
-  background-color: #23c6c8 !important;
-  border-color: #23c6c8 !important;
-}
-
-.btn-static {
-  background-color: white;
-  border: 1px solid lightgrey;
-  cursor: default !important;
-}
-
-.as-split-gutter {
-  flex-basis: 5px !important;
-}
-
-.modal-window {
-  z-index: 1000 !important;
-}
-
-.modal-backdrop {
-  z-index: 999 !important;
-}
-
-.w-fit {
-  width: fit-content;
-}
-
-.h-fit {
-  height: fit-content;
-}
-
-.icon-size {
-  font-size: 8pt;
-}
-
-.cursor-pointer {
-  cursor: pointer;
-}
-
-[appCopiedTooltip] {
-  position: relative;
-}
-
-.icon-size {
-  font-size: 1rem;
-}
-
-.even {
-  color: black;
-}
-
-.odd {
-  color: gray;
-}
-
-.bold-icon {
-  -webkit-text-stroke: 0.3px;
-}
-
-.bolder-icon {
-  -webkit-text-stroke: 0.5px;
-}
-
-.scale-down {
-  scale: 0.9;
-}
-
-.red {
-  color: red;
-}
-
-.gap-1 {
-  gap: 0.5rem;
-}
-
-.gap-2 {
-  gap: 0.75rem;
-}
-
-.cdk-overlay-container {
-  z-index: 1100 !important; /* Ensure it is higher than the modal's z-index */
-}
-
-.button-divider {
-  font-size: 1rem;
-  margin: 0 0.5rem;
-  color: darkgrey;
-  user-select: none;
-}
-
-.authorization-warning {
-  font-size: 1.2rem;
-  overflow-wrap: break-word;
-  margin-top: 0.5rem;
-  margin-bottom: 0.7rem;
+  .bolder-icon {
+    -webkit-text-stroke: 0.5px;
+  }
 }

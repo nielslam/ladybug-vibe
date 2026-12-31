@@ -1,65 +1,68 @@
+/* Bewust geen ff-drawer: die is modaal (backdrop, focus vast), terwijl je hier filtert en tegelijk de lijst ziet. */
 .filter-vertical-panel {
   position: fixed;
   top: 0;
   right: 0;
   height: 100%;
-  width: 300px;
-  background-color: #f0f0f0;
-  box-shadow: 0 0 8px 1px gray;
+  width: min(320px, 100vw);
+  background-color: var(--ff-color-bg-surface);
+  color: var(--ff-color-text-primary);
+  border-left: 1px solid var(--ff-color-border-default);
+  box-shadow: 0 0 16px 0 var(--ff-color-overlay-scrim);
   z-index: 1000;
   display: flex;
   flex-direction: column;
 }
 
-.panel-container {
-  position: relative;
-  height: 100%;
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ff-space-4) var(--ff-space-4) var(--ff-space-2);
+}
+
+.filter-label {
+  margin: 0;
+  font-size: var(--ff-font-size-18);
+  font-weight: 600;
 }
 
 .filter-input-container {
-  margin: 1rem 1rem;
+  flex: 1;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  flex-grow: 4;
-  overflow-y: auto;
-  max-height: 800px;
-  height: 80%;
+  gap: var(--ff-space-3);
+  padding: var(--ff-space-2) var(--ff-space-4);
 }
 
 .input-container {
   display: flex;
   flex-direction: column;
-  margin: 0.6rem;
-}
-
-.btn-container {
-  display: flex;
-  width: calc(100% - 2rem);
-  justify-content: space-between;
-  margin: 1rem;
-  position: absolute;
-  bottom: 0;
-  z-index: 5;
-}
-
-.filter-label {
-  margin-left: 1rem;
-  margin-top: 1rem;
-  font-size: 1.5rem;
-  text-decoration: underline;
+  gap: var(--ff-space-1);
 }
 
 .metadata-input-label {
-  font-weight: bold;
-  font-size: 0.9rem;
+  font-weight: 600;
+  font-size: var(--ff-text-size-small);
+  color: var(--ff-color-text-secondary);
 }
 
 .metadata-input-container {
   display: flex;
+  align-items: center;
+  gap: var(--ff-space-1);
 }
 
-.filter-option {
-  font-size: 0.9rem;
-  word-break: break-all;
-  border-bottom: 1px solid lightgray;
+.metadata-input-container input {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-container {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ff-space-2);
+  padding: var(--ff-space-3) var(--ff-space-4);
+  border-top: 1px solid var(--ff-color-border-default);
 }

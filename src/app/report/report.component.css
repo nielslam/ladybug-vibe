@@ -1,17 +1,11 @@
 :host {
+  display: block;
   height: 100%;
   width: 100%;
-  background-color: white;
+  background-color: var(--ff-color-bg-surface);
+  color: var(--ff-color-text-primary);
 }
 
 .split-size {
   height: 95% !important;
-}
-
-textarea {
-  height: 100px;
-}
-
-.is-invalid {
-  border-color: red;
 }

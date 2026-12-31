@@ -1,7 +1,8 @@
-<select #dropdown data-cy-change-view-dropdown class="form-select" (change)="changeView(+dropdown.value)">
-  @for (view of views; track view.name; let index = $index) {
-    <option [style.width]="viewDropdownBoxWidth" [selected]="currentView.name === view.name"
-            [value]="index">{{ view.name }}
-    </option>
-  }
-</select>
+<ff-select
+  data-cy-change-view-dropdown
+  aria-label="View"
+  [style.min-width]="viewDropdownBoxWidth"
+  [options]="options"
+  [value]="selectedIndex"
+  (valueChange)="$event !== null && changeView(+$event)"
+/>

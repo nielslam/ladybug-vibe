@@ -23,6 +23,7 @@ import { ReportAlertMessageComponent } from '../report/report-alert-message/repo
 import { DiffEditorModel, MonacoDiffEditor } from '../monaco-diff-editor/monaco-diff-editor.component';
 import { isNumber } from '../shared/util/util';
 import { KEY_DEBUG } from '../shared/interfaces/tab';
+import { FfSelect, SelectOption } from '@frankframework/ui-angular';
 
 @Component({
   selector: 'app-compare',
@@ -35,12 +36,11 @@ import { KEY_DEBUG } from '../shared/interfaces/tab';
     MetadataTableComponent,
     MessagecontextTableComponent,
     ReactiveFormsModule,
-    TitleCasePipe,
     FormsModule,
-    StringReplacePipe,
     ViewDropdownComponent,
     ReportAlertMessageComponent,
     MonacoDiffEditor,
+    FfSelect,
   ],
 })
 export class CompareComponent implements AfterViewInit, OnInit {
@@ -51,6 +51,10 @@ export class CompareComponent implements AfterViewInit, OnInit {
   protected readonly ReportUtil = ReportUtility;
   protected readonly nodeLinkStrategyConst = nodeLinkStrategyConst;
   protected nodeLinkStrategy!: NodeLinkStrategy;
+  protected readonly nodeLinkStrategyOptions: SelectOption[] = nodeLinkStrategyConst.map((strategy) => ({
+    value: strategy,
+    label: new StringReplacePipe().transform(new TitleCasePipe().transform(strategy), '_', ' '),
+  }));
   protected diffOptions = {
     theme: 'vs',
     language: 'xml',
@@ -109,6 +113,13 @@ export class CompareComponent implements AfterViewInit, OnInit {
       const leftSide: string = this.extractMessage(this.leftNode);
       const rightSide: string = this.extractMessage(this.rightNode);
       this.renderDiffs(leftSide, rightSide);
+    }
+  }
+
+  protected onNodeLinkStrategyChange(value: string | null): void {
+    if (value && (nodeLinkStrategyConst as readonly string[]).includes(value)) {
+      this.nodeLinkStrategy = value as NodeLinkStrategy;
+      this.changeNodeLinkStrategy();
     }
   }
 

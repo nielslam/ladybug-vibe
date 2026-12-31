@@ -14,6 +14,7 @@ import { DebugTabService } from '../debug-tab.service';
 import { HierarchicalReport, HierarchicalCheckpoint } from '../../shared/interfaces/hierarchical-report';
 import { CHECKPOINT_TYPE_STRINGS, CheckpointType } from '../../shared/enums/checkpoint-type';
 import { Subscription } from 'rxjs';
+import { FfIconButton, FfTextInput } from '@frankframework/ui-angular';
 
 interface FrankTreeNode {
   name: string;
@@ -29,7 +30,7 @@ interface FrankTreeNode {
   styleUrls: ['./debug-tree.component.css'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [NgSimpleFileTree],
+  imports: [NgSimpleFileTree, FfIconButton, FfTextInput],
 })
 export class DebugTreeComponent implements OnInit, OnDestroy {
   @ViewChild('tree') tree!: NgSimpleFileTree;
@@ -154,7 +155,7 @@ export class DebugTreeComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected changeSearchTerm(event: KeyboardEvent): void {
+  protected changeSearchTerm(event: Event): void {
     const term: string = (event.target as HTMLInputElement).value;
     this.tree.searchTree(term);
   }

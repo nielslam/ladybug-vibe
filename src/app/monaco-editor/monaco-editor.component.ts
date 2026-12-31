@@ -12,6 +12,7 @@ import {
   ViewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { ThemeService } from '../shared/services/theme.service';
 import { first, Observable, ReplaySubject, Subscription } from 'rxjs';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
@@ -151,7 +152,7 @@ export class MonacoEditorComponent implements OnInit, AfterViewInit, OnDestroy {
     this.editor = monaco.editor.create(this.editorContainer.nativeElement, {
       value: '',
       readOnly: true,
-      theme: 'vs-light',
+      theme: ThemeService.monacoTheme(),
       language: 'xml',
       automaticLayout: true,
       scrollBeyondLastLine: false,
