@@ -1,0 +1,30 @@
+Ladybug Vibe
+
+Dit is een gewijzigde fork (modified version) van de Ladybug-frontend:
+
+  wearefrank/ladybug-frontend, https://github.com/wearefrank/ladybug-frontend
+  met de frontendcode zoals die in Frank!Framework 10.3.0 zit:
+  wearefrank/ladybug@9dff7b7 (map ladybug-frontend, Ladybug 4.1-20261005.165608),
+  https://github.com/wearefrank/ladybug
+  Copyright WeAreFrank! en bijdragers
+  Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+  this file except in compliance with the License. You may obtain a copy of the
+  License at http://www.apache.org/licenses/LICENSE-2.0 (zie LICENSE).
+
+  Unless required by applicable law or agreed to in writing, software distributed
+  under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+  CONDITIONS OF ANY KIND, either express or implied.
+
+Wijzigingen ten opzichte van upstream (zie de git-historie vanaf commit
+"Frontend gelijkgetrokken met wearefrank/ladybug@9dff7b7"):
+  - Angular 20 -> 22, npm in plaats van pnpm;
+  - Bootstrap, ng-bootstrap, Angular Material-componenten en Font Awesome vervangen
+    door de WeAreFrank / Frank!Framework UI-library (@frankframework/ui-angular en
+    @frankframework/ui-styles), met licht/donker thema en dichtheid;
+  - Playwright-rooktests en Nederlandse documentatie.
+
+De UI-library is gevendord in vendor/frankframework-ui/ (gebouwd van
+https://github.com/nielslam/ui, branch black-action-colour, commit bda7b96) en valt
+onder de eigen licentie van dat project (Apache-2.0).
+
+Dit is een vibe-coded proof of concept, geen officiële WeAreFrank!-software.
