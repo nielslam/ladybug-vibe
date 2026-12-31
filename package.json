@@ -78,7 +78,7 @@
     "prettier-plugin-autocorrect": "^0.4.3",
     "start-server-and-test": "^3.0.12",
     "typescript": "6.0.3",
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.66.1"
   },
   "repository": {
     "url": "https://github.com/nielslam/ladybug-vibe"
