@@ -29,6 +29,7 @@ import {
   FfTableHeaderRow,
   FfTableRow,
   FfTooltip,
+  FfTag,
 } from '@frankframework/ui-angular';
 import { ClientSettingsService } from 'src/app/shared/services/client.settings.service';
 import { HierarchicalReport } from 'src/app/shared/interfaces/hierarchical-report';
@@ -49,6 +50,7 @@ import { CompareData } from '../../compare/compare-data';
     FfTableHeaderRow,
     FfTableRow,
     FfTooltip,
+    FfTag,
   ],
   templateUrl: './test-table.component.html',
   styleUrl: './test-table.component.css',
@@ -57,6 +59,19 @@ import { CompareData } from '../../compare/compare-data';
 export class TestTableComponent implements OnInit, OnDestroy, OnChanges, AfterContentChecked {
   @Input({ required: true }) reports!: TestListItem[];
   @Input() currentFilter = '';
+
+  protected hasDescriptions(): boolean {
+    return this.reports.some((r) => !!r.description);
+  }
+
+  protected hasVariables(): boolean {
+    return this.reports.some((r) => !!r.variables && Object.keys(r.variables).length > 0);
+  }
+
+  /** "Pipeline TestingDemo_GreetingEcho" → "TestingDemo_GreetingEcho": het woord Pipeline zegt niets. */
+  protected displayName(name: string): string {
+    return name.replace(/^Pipeline /, '');
+  }
   @Output() runEvent: EventEmitter<TestListItem> = new EventEmitter<TestListItem>();
   @Output() fullyLoaded: EventEmitter<void> = new EventEmitter<void>();
   @Output() changePath: EventEmitter<TestListItem> = new EventEmitter<TestListItem>();

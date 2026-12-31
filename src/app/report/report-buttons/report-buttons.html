@@ -21,6 +21,10 @@
           [value]="currentCheckpointStubStrategyStr ?? null"
           (valueChange)="onCheckpointStubStrategySelected($event)"
         />
+        <button ff-icon-button variant="ghost" size="sm" class="help-button" data-cy-report-buttons="checkpointStubHelp"
+                label="What does the checkpoint stub strategy do?" [ff-tooltip]="checkpointStubHelp">
+          <i class="bi bi-question-circle" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
     <div class="button-divider" aria-hidden="true"></div>
@@ -36,8 +40,10 @@
       <button ff-icon-button variant="ghost" size="sm" label="Close" title="Close" data-cy-debug-tree="close" (click)="close()">
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
-      <button ff-icon-button variant="ghost" size="sm" label="Copy report to test tab" title="Copy report to test tab" data-cy-debug-editor="copy" (click)="copyReport()">
-        <i class="bi bi-copy" aria-hidden="true"></i>
+      <button ff-button variant="secondary" size="sm" data-cy-debug-editor="copy"
+              title="Copy this report to the Test tab, so you can run it later as a regression test (uses the report stub strategy)"
+              (click)="copyReport()">
+        <i class="bi bi-clipboard-check" aria-hidden="true"></i> Save as test
       </button>
       <button ff-icon-button variant="ghost" size="sm" label="Download" title="Download" class="button-download" ff-menu-trigger [menu]="downloadMenu">
         <i class="bi bi-download" aria-hidden="true"></i>
@@ -49,7 +55,9 @@
           <button ff-menu-item (triggered)="onDownload({ downloadReport: true, downloadXmlSummary: false })">Report only</button>
         </div>
       </ng-template>
-      <button ff-button variant="secondary" size="sm" data-cy-report="rerun" title="Rerun original report" (click)="rerun()">Rerun</button>
+      <button ff-button variant="secondary" size="sm" data-cy-report="rerun" title="Run the original input again and check whether the result is the same" (click)="rerun()">
+        <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Rerun
+      </button>
       @if (state.isReport) {
         <ff-checkbox data-cy-open-metadata-table [checked]="metadataTableVisible" (checkedChange)="onMetadataTableVisibleChange($event)">metadata</ff-checkbox>
       }
@@ -68,6 +76,10 @@
         [value]="currentReportStubStrategy ?? null"
         (valueChange)="onReportStubStrategySelected($event)"
       />
+      <button ff-icon-button variant="ghost" size="sm" class="help-button" data-cy-report-buttons="reportStubHelp"
+              label="What does the report stub strategy do?" [ff-tooltip]="reportStubHelp">
+        <i class="bi bi-question-circle" aria-hidden="true"></i>
+      </button>
     </div>
   </div>
   @if (rerunResult) {

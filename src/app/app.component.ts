@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FfAppLogo, FfDocumentTabIcon, FfDocumentTabs, FfIconButton, DocumentTab } from '@frankframework/ui-angular';
 import { ThemeService } from './shared/services/theme.service';
+import { LayoutModeService } from './shared/services/layout-mode.service';
 import { Title } from '@angular/platform-browser';
 import { CompareComponent } from './compare/compare.component';
 import { TestComponent } from './test/test.component';
@@ -50,6 +51,7 @@ export class AppComponent implements OnInit, OnDestroy {
   protected documentTabs: DocumentTab[] = [];
   protected activeKey?: string;
   protected theme = inject(ThemeService);
+  protected layout = inject(LayoutModeService);
   private router = inject(Router);
   private titleService = inject(Title);
   private httpService = inject(HttpService);

@@ -30,13 +30,13 @@ export class TabService {
     {
       kind: KEY_DEBUG,
       key: KEY_DEBUG,
-      title: 'Debug',
+      title: 'Runs',
       returnToKey: KEY_DEBUG,
     },
     {
       kind: KEY_TEST,
       key: KEY_TEST,
-      title: 'Test',
+      title: 'Tests',
       returnToKey: KEY_TEST,
     },
   ];
@@ -70,7 +70,7 @@ export class TabService {
       debugTab = {
         kind: KEY_DEBUG,
         key,
-        title: 'Debug',
+        title: 'Runs',
         returnToKey: KEY_DEBUG,
       };
       this.tabs.unshift(debugTab);

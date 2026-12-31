@@ -8,6 +8,9 @@ import {
   Output,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  ElementRef,
+  HostListener,
+  ViewChild,
 } from '@angular/core';
 import { catchError, Subscription } from 'rxjs';
 import { TableCellShortenerPipe } from '../../shared/pipes/table-cell-shortener.pipe';
@@ -18,10 +21,35 @@ import { ClientSettingsService } from '../../shared/services/client.settings.ser
 import { Column, FilterService, TableData } from '../../shared/services/filter.service';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 import { TitleCasePipe } from '@angular/common';
-import { FfTable, FfTableCell, FfTableHeaderCell, FfTableHeaderRow, FfTableRow, SortDirection } from '@frankframework/ui-angular';
+import {
+  FfButton,
+  FfEmptyState,
+  FfTextInput,
+  FfKbd,
+  FfModal,
+  FfTable,
+  FfTableCell,
+  FfTableHeaderCell,
+  FfTableHeaderRow,
+  FfTableRow,
+  FfTag,
+  SortDirection,
+} from '@frankframework/ui-angular';
+import {
+  formatCompactTime,
+  isTypingTarget,
+  middleTruncate,
+  moveIndex,
+  parseTimestamp,
+  quickFilter,
+  statusTone,
+  StatusTone,
+} from '../../shared/util/ux-util';
 
 const STORAGE_ID_COLUMN_NAME = 'storageId';
 const STATUS_COLUMN_NAME = 'status';
+/** Kolommen met lange, technische waarden die in het midden worden ingekort (volledige waarde in de tooltip). */
+const LONG_VALUE_MAX = 36;
 
 interface RowData {
   checked: boolean;
@@ -52,6 +80,12 @@ interface WorkingData {
     FfTableCell,
     ShortenedTableHeaderPipe,
     TitleCasePipe,
+    FfTag,
+    FfTextInput,
+    FfKbd,
+    FfModal,
+    FfButton,
+    FfEmptyState,
   ],
 })
 export class DebugTableGridComponent implements OnInit, OnDestroy {
@@ -67,6 +101,12 @@ export class DebugTableGridComponent implements OnInit, OnDestroy {
   protected checkboxSize?: string;
   protected fontSize?: string;
   protected tableSpacing?: string;
+  protected quickFilterText = '';
+  protected cursorIndex = -1;
+  protected shortcutsOpen = false;
+
+  @ViewChild('quickSearchInput') private quickSearchInput?: ElementRef<HTMLInputElement>;
+  private hostElement = inject(ElementRef<HTMLElement>);
 
   private clientSettingsService = inject(ClientSettingsService);
   private errorHandler = inject(ErrorHandling);
@@ -233,6 +273,119 @@ export class DebugTableGridComponent implements OnInit, OnDestroy {
     } else {
       return row.fields[columnName];
     }
+  }
+
+  /** Rijen na sorteren en snelzoeken; dit is wat de tabel toont. */
+  protected getVisibleRows(): RowData[] {
+    const columns = this.data?.columns ?? [];
+    return quickFilter(this.getSortedRows(), this.quickFilterText, (row) => columns.map((c) => row.fields[c.name]));
+  }
+
+  protected onQuickFilter(text: string): void {
+    this.quickFilterText = text;
+    this.cursorIndex = -1;
+    this.changeDetectorRef.markForCheck();
+  }
+
+  protected openRow(index: number): void {
+    const row = this.getVisibleRows()[index];
+    if (row) {
+      this.cursorIndex = index;
+      this.clickReportWithStorageId.emit(+row.fields[STORAGE_ID_COLUMN_NAME]);
+    }
+  }
+
+  protected getCellKind(columnName: string): 'status' | 'time' | 'long' | 'plain' {
+    if (columnName === STATUS_COLUMN_NAME) return 'status';
+    if (columnName.toLowerCase().endsWith('time')) return 'time';
+    if (this.data?.numericMetadataNames.has(columnName)) return 'plain';
+    return 'long';
+  }
+
+  protected getTone(row: RowData): StatusTone {
+    return statusTone(row.fields[STATUS_COLUMN_NAME]);
+  }
+
+  protected truncate(value: string): string {
+    return middleTruncate(value, LONG_VALUE_MAX);
+  }
+
+  protected getRelativeTime(row: RowData, columnName: string): string | null {
+    const date = parseTimestamp(row.fields[columnName]);
+    return date ? formatCompactTime(date) : null;
+  }
+
+  protected getCellTitle(row: RowData, column: Column): string {
+    const value = this.getMetadata(row, column.name);
+    return value ? `${column.label}: ${value}` : column.label;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (!this.data || event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) {
+      return;
+    }
+    // Niet als de tabel niet zichtbaar is, er een modal open staat, of de focus in de rapportboom, een menu
+    // of een lijst staat (die hebben hun eigen pijltjes- en Enter-toetsen).
+    const host = this.hostElement.nativeElement as HTMLElement;
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (!host.isConnected || host.offsetParent === null || document.querySelector('dialog[open]')) {
+      return;
+    }
+    const globalKey = event.key === '/' || event.key === '?';
+    if (!globalKey && target?.closest('ng-simple-tree, [role="tree"], [role="menu"], [role="tablist"], [role="slider"]')) {
+      return;
+    }
+    if (event.key === 'Enter' && target?.closest('button, a') && !host.contains(target)) {
+      return;
+    }
+    const rows = this.getVisibleRows();
+    switch (event.key) {
+      case 'j':
+      case 'ArrowDown': {
+        this.moveCursor(1, rows.length);
+        break;
+      }
+      case 'k':
+      case 'ArrowUp': {
+        this.moveCursor(-1, rows.length);
+        break;
+      }
+      case 'Enter':
+      case 'o': {
+        if (this.cursorIndex < 0) return;
+        this.openRow(this.cursorIndex);
+        break;
+      }
+      case 'x': {
+        const row = rows[this.cursorIndex];
+        if (!row) return;
+        this.toggleCheck(row);
+        break;
+      }
+      case '/': {
+        this.quickSearchInput?.nativeElement.focus();
+        break;
+      }
+      case '?': {
+        this.shortcutsOpen = true;
+        break;
+      }
+      default: {
+        return;
+      }
+    }
+    event.preventDefault();
+    this.changeDetectorRef.markForCheck();
+  }
+
+  private moveCursor(delta: number, length: number): void {
+    this.cursorIndex = moveIndex(this.cursorIndex, delta, length);
+    queueMicrotask(() =>
+      (this.hostElement.nativeElement as HTMLElement)
+        .querySelector('tr[aria-current="true"]')
+        ?.scrollIntoView({ block: 'nearest' }),
+    );
   }
 
   protected getMetadata(row: RowData, name: string): string {

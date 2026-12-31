@@ -63,3 +63,48 @@
     border-left: 0;
   }
 }
+
+/* Eenvoudige weergave: smalle kolom met runs. */
+.table-wrapper.simple {
+  padding: var(--ff-space-3) 0 0;
+  gap: var(--ff-space-2);
+}
+
+.simple-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--ff-space-3);
+}
+
+.simple-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.simple-count {
+  font-weight: 400;
+  font-size: 0.875rem;
+  margin-inline-start: var(--ff-space-1);
+}
+
+.simple-actions {
+  display: inline-flex;
+  gap: var(--ff-space-1);
+}
+
+.simple-filters {
+  padding: 0 var(--ff-space-3);
+}
+
+.compare-hint {
+  margin: 0;
+  padding: 0 var(--ff-space-3);
+  font-size: 0.8125rem;
+}
+
+.run-list {
+  flex: 1 1 auto;
+  min-height: 0;
+}

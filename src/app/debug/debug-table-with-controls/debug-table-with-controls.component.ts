@@ -19,6 +19,8 @@ import { Report } from '../../shared/interfaces/report';
 import { ToastService } from '../../shared/services/toast.service';
 import { TabService } from '../../shared/services/tab.service';
 import { AppVariablesService } from '../../shared/services/app.variables.service';
+import { LayoutModeService } from '../../shared/services/layout-mode.service';
+import { RunListComponent } from '../run-list/run-list.component';
 import { FilterService } from '../../shared/services/filter.service';
 import { ActiveFiltersComponent } from '../active-filters/active-filters.component';
 import { FormControl, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
@@ -71,6 +73,7 @@ import { FilterSideDrawerComponent } from '../filter-side-drawer/filter-side-dra
     ViewDropdownComponent,
     DeleteModalComponent,
     DebugTableGridComponent,
+    RunListComponent,
   ],
 })
 export class DebugTableWithControlsComponent implements OnInit, OnDestroy {
@@ -113,7 +116,8 @@ export class DebugTableWithControlsComponent implements OnInit, OnDestroy {
   private clientSettingsService = inject(ClientSettingsService);
   private toastService = inject(ToastService);
   private tabService = inject(TabService);
-  private filterService = inject(FilterService);
+  protected filterService = inject(FilterService);
+  protected layout = inject(LayoutModeService);
   private errorHandler = inject(ErrorHandling);
   private debugTab = inject(DebugTabService);
 

@@ -1,0 +1,112 @@
+<div class="flow" data-cy-flow>
+  <div class="flow-bar">
+    <span class="lb-muted">
+      {{ counts().total }} {{ counts().total === 1 ? 'step' : 'steps' }}
+      @if (counts().failed > 0) {
+        · <strong class="failed-count">{{ counts().failed }} failed</strong>
+      }
+    </span>
+    <span class="flow-bar-actions">
+      <button ff-button variant="ghost" size="sm" (click)="expandAll()">Expand all</button>
+      <button ff-button variant="ghost" size="sm" (click)="collapseAll()">Collapse all</button>
+    </span>
+  </div>
+
+  @if (steps().length === 0) {
+    <p class="lb-muted empty">This report has no steps in the current view. Switch to Inspect to see the raw checkpoints.</p>
+  }
+
+  <ol class="timeline">
+    @for (step of steps(); track step.id) {
+      <ng-container [ngTemplateOutlet]="stepTpl" [ngTemplateOutletContext]="{ $implicit: step, depth: 0 }" />
+    }
+  </ol>
+</div>
+
+<ng-template #stepTpl let-step let-depth="depth">
+  <li class="step" [class]="'step step-' + step.kind + ' outcome-' + step.outcome" data-cy-flow-step>
+    <span class="marker" aria-hidden="true">
+      @switch (step.outcome) {
+        @case ('error') { <i class="bi bi-x-lg"></i> }
+        @case ('ok') { <i class="bi bi-check-lg"></i> }
+        @default { <i class="bi bi-three-dots"></i> }
+      }
+    </span>
+    <div class="step-card">
+      <div class="step-head">
+        <button type="button" class="step-toggle" [attr.aria-expanded]="!isCollapsed(step)" (click)="toggle(step)">
+          <i class="bi chevron" [class.bi-chevron-down]="!isCollapsed(step)" [class.bi-chevron-right]="isCollapsed(step)" aria-hidden="true"></i>
+          <span class="kind">{{ kindLabel(step) }}</span>
+          <span class="title">{{ step.title }}</span>
+        </button>
+        @if (step.className) {
+          <span class="class-name lb-muted">{{ step.className }}</span>
+        }
+        @if (step.outcome === 'error') {
+          <ff-tag tone="error">Failed</ff-tag>
+        } @else if (step.outcome === 'open') {
+          <ff-tag tone="warning">No end</ff-tag>
+        }
+        @if (step.start.stubbed || step.end?.stubbed) {
+          <ff-tag tone="info">Stubbed</ff-tag>
+        }
+        <button type="button" class="inspect-link" title="Open this step in Inspect (tree and editor)" (click)="inspect.emit(step.start)">
+          Inspect <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      @if (!isCollapsed(step)) {
+        <div class="io">
+          <section class="io-cell">
+            <h4 class="io-label">Input</h4>
+            <ng-container [ngTemplateOutlet]="valueTpl" [ngTemplateOutletContext]="{ value: step.input, key: step.id + ':in' }" />
+          </section>
+          <section class="io-cell" [class.io-error]="step.outcome === 'error'">
+            <h4 class="io-label">{{ step.outcome === 'error' ? 'Error' : 'Output' }}</h4>
+            @if (step.end) {
+              <ng-container [ngTemplateOutlet]="valueTpl" [ngTemplateOutletContext]="{ value: step.output, key: step.id + ':out' }" />
+            } @else {
+              <p class="lb-muted none">No output recorded (the step did not end in this report).</p>
+            }
+          </section>
+        </div>
+
+        @if (step.details.length > 0) {
+          <button type="button" class="details-toggle lb-muted" [attr.aria-expanded]="detailsShown(step)" (click)="toggleDetails(step)">
+            <i class="bi" [class.bi-plus-square]="!detailsShown(step)" [class.bi-dash-square]="detailsShown(step)" aria-hidden="true"></i>
+            {{ detailSummary(step.details) }}
+          </button>
+          @if (detailsShown(step)) {
+            <dl class="details">
+              @for (detail of step.details; track detail.checkpoint.uid) {
+                <dt [title]="detail.label">{{ detail.label }}</dt>
+                <dd><code>{{ detail.value ?? 'null' }}</code></dd>
+              }
+            </dl>
+          }
+        }
+
+        @if (step.steps.length > 0) {
+          <ol class="timeline nested">
+            @for (child of step.steps; track child.id) {
+              <ng-container [ngTemplateOutlet]="stepTpl" [ngTemplateOutletContext]="{ $implicit: child, depth: depth + 1 }" />
+            }
+          </ol>
+        }
+      }
+    </div>
+  </li>
+</ng-template>
+
+<ng-template #valueTpl let-value="value" let-key="key">
+  @if (value === null || value === undefined) {
+    <p class="lb-muted none">null</p>
+  } @else if (value === '') {
+    <p class="lb-muted none">(empty)</p>
+  } @else {
+    <pre class="value" [class.clamped]="isLong(value) && !isFull(key)">{{ value }}</pre>
+    @if (isLong(value)) {
+      <button type="button" class="more lb-muted" (click)="toggleFull(key)">{{ isFull(key) ? 'Show less' : 'Show all' }}</button>
+    }
+  }
+</ng-template>

@@ -5,6 +5,13 @@
       <span class="brand-name">Ladybug</span>
     </a>
     <div class="header-actions">
+      <button type="button" class="mode-toggle" data-cy-advanced-toggle
+              [attr.aria-pressed]="layout.advanced()"
+              [title]="layout.advanced() ? 'Advanced: all Ladybug controls (views, stub strategies, metadata, upload…). Click for the simple layout.' : 'Simple layout. Click to show all Ladybug controls.'"
+              (click)="layout.toggle()">
+        <span class="mode-track" aria-hidden="true"><span class="mode-thumb"></span></span>
+        Advanced
+      </button>
       @if (version) {
         <span class="version lb-muted" id="version">v{{ version }}</span>
       }

@@ -9,6 +9,17 @@
     (reportStubStrategyChange)="onReportStubStrategyChange($event)"
     (downloadRequest)="onDownload($event)">
   </app-report-buttons>
+  @if (originalCheckpoint; as cp) {
+    <div class="checkpoint-header" data-cy-checkpoint-header>
+      <ff-tag [tone]="checkpointKind(cp).tone">{{ checkpointKind(cp).label }}</ff-tag>
+      <span class="checkpoint-name" [title]="cp.name">{{ cp.name }}</span>
+      <span class="checkpoint-meta lb-muted">
+        Checkpoint {{ cp.uid }} · level {{ cp.level }}
+        @if (cp.messageClassName) { · {{ cp.messageClassName }} }
+        @if (cp.stubbed) { · <strong>stubbed</strong> }
+      </span>
+    </div>
+  }
   <app-report-alert-message2 data-cy-report="alert-messages" [labels]="labels"></app-report-alert-message2>
   @if (originalCheckpoint !== undefined && metadataTableVisible) {
     <app-checkpoint-metadata-table [checkpoint]="originalCheckpoint"></app-checkpoint-metadata-table>

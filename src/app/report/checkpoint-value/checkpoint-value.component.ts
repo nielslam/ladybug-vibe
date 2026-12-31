@@ -16,10 +16,13 @@ import { MessagecontextTableComponent } from '../../shared/components/messagecon
 import { NodeValueState, UpdateNode, prettify } from '../../shared/classes/report-shared-strategy';
 import { UpdateCheckpoint, UpdateReport } from 'src/app/shared/interfaces/update-report';
 import { HierarchicalCheckpoint } from '../../shared/interfaces/hierarchical-report';
+import { FfTag } from '@frankframework/ui-angular';
+import { describeCheckpointType } from '../../shared/util/ux-util';
 
 @Component({
   selector: 'app-checkpoint-value',
   imports: [
+    FfTag,
     MonacoEditorComponent,
     DifferenceModalComponent,
     ReportAlertMessage2Component,
@@ -45,6 +48,10 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
   buttonStateSubject = new BehaviorSubject<ReportButtonsState>(CheckpointValueComponent.getDefaultButtonState());
 
   protected originalCheckpoint: HierarchicalCheckpoint | undefined;
+
+  protected checkpointKind(checkpoint: HierarchicalCheckpoint): ReturnType<typeof describeCheckpointType> {
+    return describeCheckpointType(checkpoint.typeAsString);
+  }
   protected metadataTableVisible = false;
   protected messageContextTableVisible = false;
   protected editorContentsSubject = new BehaviorSubject<string | undefined>(undefined);

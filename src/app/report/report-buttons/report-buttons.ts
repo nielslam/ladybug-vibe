@@ -13,6 +13,7 @@ import {
   FfMenuTrigger,
   FfSelect,
   FfTag,
+  FfTooltip,
   SelectOption,
 } from '@frankframework/ui-angular';
 
@@ -31,7 +32,7 @@ export interface DownloadOptions {
 
 @Component({
   selector: 'app-report-buttons',
-  imports: [FfButton, FfIconButton, FfCheckbox, FfSelect, FfTag, FfMenu, FfMenuItem, FfMenuTrigger],
+  imports: [FfButton, FfIconButton, FfCheckbox, FfSelect, FfTag, FfMenu, FfMenuItem, FfMenuTrigger, FfTooltip],
   templateUrl: './report-buttons.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-buttons.css',
@@ -53,6 +54,15 @@ export class ReportButtons implements OnInit, OnDestroy {
   };
 
   protected readonly StubStrategy = StubStrategy;
+  /** Uitleg uit de Frank!Manual (testing/ladybug/edit en reference). */
+  protected readonly reportStubHelp =
+    'Stub strategy: whether calls to external systems are made when this report is rerun or run as a test. ' +
+    'With a stub, Ladybug does not make the call but uses the result saved in the report, so the test does not ' +
+    'depend on the external system (e.g. "Stub all senders": the database is not really accessed). ' +
+    '"Never" makes the real calls. Choose it before "Save as test".';
+  protected readonly checkpointStubHelp =
+    'Override for this checkpoint only. "Use report level stub strategy" follows the report setting; ' +
+    '"Always" uses the saved value instead of calling the system; "Never" always makes the real call.';
   protected readonly checkpointStubOptions: SelectOption[] = StubStrategy.checkpoints.map((value) => ({
     value,
     label: value,

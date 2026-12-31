@@ -84,3 +84,36 @@ tr.is-selected > td {
   outline: 2px solid var(--ff-color-focus-ring);
   outline-offset: 1px;
 }
+
+/* Rustiger uitslag: gekleurde tekst met een statusstreep i.p.v. een fel gevuld vlak (vooral in donker). */
+.run-result.lb-status-success,
+.run-result.lb-status-error {
+  background: none;
+  padding-inline-start: var(--ff-space-2);
+  border-radius: 0;
+}
+
+.run-result.lb-status-success {
+  color: var(--ff-color-status-success-fg);
+  box-shadow: inset 3px 0 0 var(--ff-color-status-success-solid, currentColor);
+}
+
+.run-result.lb-status-error {
+  color: var(--ff-color-status-error-fg);
+  box-shadow: inset 3px 0 0 var(--ff-color-status-error-solid);
+}
+
+.verdict {
+  margin-inline-end: var(--ff-space-2);
+}
+
+.run-result.lb-status-success,
+.run-result.lb-status-error {
+  box-shadow: none;
+  color: var(--ff-color-text-secondary);
+  font-size: 0.75rem;
+}
+
+.not-run {
+  font-size: 0.8125rem;
+}

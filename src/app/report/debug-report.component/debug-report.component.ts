@@ -1,3 +1,4 @@
+import { FfEmptyState } from '@frankframework/ui-angular';
 import {
   ChangeDetectorRef,
   Component,
@@ -23,7 +24,7 @@ const MARGIN = 50;
 
 @Component({
   selector: 'app-debug-report',
-  imports: [AngularSplitModule, DebugTreeComponent, ReportValueComponent, CheckpointValueComponent],
+  imports: [AngularSplitModule, DebugTreeComponent, ReportValueComponent, CheckpointValueComponent, FfEmptyState],
   templateUrl: './debug-report.component.html',
   styleUrl: './debug-report.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -52,6 +53,10 @@ export class DebugReportComponent implements ReportComponentCallback, OnInit, On
   // Entry point when report is opened from debug table.
   addReport(report: HierarchicalReport): void {
     this.debugTreeComponent.addReportToTree(report);
+  }
+
+  selectCheckpoint(uid: string): void {
+    this.debugTreeComponent.selectCheckpoint(uid);
   }
 
   closeEntireTree(): void {

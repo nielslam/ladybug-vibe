@@ -25,7 +25,18 @@ import { SettingsService } from '../shared/services/settings.service';
 import { ClientSettingsService } from '../shared/services/client.settings.service';
 import { Router } from '@angular/router';
 import { CompareData } from '../compare/compare-data';
-import { FfButton, FfIconButton, FfTextInput, FfToolbar, FfToolbarSeparator, FfTooltip } from '@frankframework/ui-angular';
+import {
+  FfButton,
+  FfEmptyState,
+  FfIconButton,
+  FfTag,
+  FfTextInput,
+  FfToolbar,
+  FfToolbarSeparator,
+  FfTooltip,
+} from '@frankframework/ui-angular';
+import { RunSummary, summarizeRuns } from '../shared/util/ux-util';
+import { LayoutModeService } from '../shared/services/layout-mode.service';
 
 export const updatePathActionConst = ['move', 'copy'] as const;
 export type UpdatePathAction = (typeof updatePathActionConst)[number];
@@ -50,6 +61,8 @@ export type UpdatePathAction = (typeof updatePathActionConst)[number];
     FfToolbar,
     FfToolbarSeparator,
     FfTooltip,
+    FfTag,
+    FfEmptyState,
   ],
 })
 export class TestComponent implements OnInit, OnDestroy {
@@ -72,6 +85,7 @@ export class TestComponent implements OnInit, OnDestroy {
   protected appVariablesService = inject(AppVariablesService);
   protected settingsService = inject(SettingsService);
   protected clientSettingsService = inject(ClientSettingsService);
+  protected layout = inject(LayoutModeService);
   protected currentUploadFile = '';
 
   private router = inject(Router);
@@ -88,6 +102,10 @@ export class TestComponent implements OnInit, OnDestroy {
 
   constructor() {
     this.settingsService.init();
+  }
+
+  protected getRunSummary(): RunSummary {
+    return summarizeRuns(this.filteredReports);
   }
 
   ngOnInit(): void {
