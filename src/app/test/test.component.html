@@ -11,10 +11,12 @@
                   [ff-tooltip]="'Reload test reports'" (click)="loadData()">
             <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
           </button>
+          @if (layout.advanced()) {
           <button ff-button data-cy-test="showHideStorageIds" variant="secondary" size="sm" title="Options"
                   (click)="clientSettingsService.toggleShowStorageIdsInTestTab()">
             {{ clientSettingsService.isShowStorageIdsInTestTab() ? 'Hide' : 'Show' }} storage ids
           </button>
+          }
           <button ff-icon-button data-cy-test="upload" variant="ghost" size="sm" label="Upload"
                   [ff-tooltip]="'Upload'" (click)="uploadFileTest.click()">
             <i class="bi bi-upload" aria-hidden="true"></i>
@@ -23,6 +25,7 @@
                  tabindex="-1" aria-hidden="true" (change)="uploadReport($event)">
         </div>
       </section>
+      @if (layout.advanced()) {
       <div ff-toolbar-separator></div>
       <section class="button-section" aria-labelledby="test-section-all">
         <p class="button-section-title" id="test-section-all">All</p>
@@ -32,13 +35,14 @@
                   (click)="openDeleteModal(true)">Delete all</button>
         </div>
       </section>
+      }
       <div ff-toolbar-separator></div>
       <section class="button-section" aria-labelledby="test-section-selected">
-        <p class="button-section-title" id="test-section-selected">Selected</p>
+        <p class="button-section-title" id="test-section-selected">Selected tests</p>
         <div class="lb-row button-row">
           <button ff-button data-cy-test="runAll" variant="primary" size="sm" title="Run selected reports"
                   (click)="runSelected()">
-            <i class="bi bi-play-fill" aria-hidden="true"></i> Run
+            <i class="bi bi-play-fill" aria-hidden="true"></i> Run selected
           </button>
           <button ff-icon-button data-cy-test="deleteSelected" variant="danger" size="sm" label="Delete selected reports"
                   [ff-tooltip]="'Delete selected reports'" (click)="openDeleteModal(false)">
@@ -56,7 +60,7 @@
             <button ff-button data-cy-test="compare" variant="secondary" size="sm" title="Compare two selected reports"
                     (click)="openCompareTab()">Compare</button>
           }
-          @if (appVariablesService.getVariable('customReportActionButtonText') !== null) {
+          @if (layout.advanced() && appVariablesService.getVariable('customReportActionButtonText') !== null) {
             <button ff-button data-cy-test="customReportAction" variant="secondary" size="sm"
                     [title]="appVariablesService.getVariable('customReportActionButtonText')"
                     (click)="processCustomReportAction()">
@@ -65,6 +69,7 @@
           }
         </div>
       </section>
+      @if (layout.advanced()) {
       <div ff-toolbar-separator></div>
       <section class="button-section" aria-labelledby="test-section-one">
         <p class="button-section-title" id="test-section-one">One</p>
@@ -72,8 +77,10 @@
           <button ff-button variant="secondary" size="sm" title="Clone report" (click)="openCloneModal()">Clone</button>
         </div>
       </section>
+      }
     </div>
 
+    @if (layout.advanced()) {
     <form class="move-form" (ngSubmit)="updatePath()">
       <label class="move-label" for="moveToInput" title="Folder path, e.g. /regression/orders/. Applies to the selected tests.">Move/Copy selected to folder:</label>
       <input ff-input #moveToInput type="text" id="moveToInput" name="filter" class="move-input"
@@ -84,6 +91,7 @@
         <i class="bi bi-copy" aria-hidden="true"></i> Copy
       </button>
     </form>
+    }
 
     <div class="status-line">
       <p class="generator-status lb-muted"

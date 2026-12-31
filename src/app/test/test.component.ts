@@ -36,6 +36,7 @@ import {
   FfTooltip,
 } from '@frankframework/ui-angular';
 import { RunSummary, summarizeRuns } from '../shared/util/ux-util';
+import { LayoutModeService } from '../shared/services/layout-mode.service';
 
 export const updatePathActionConst = ['move', 'copy'] as const;
 export type UpdatePathAction = (typeof updatePathActionConst)[number];
@@ -84,6 +85,7 @@ export class TestComponent implements OnInit, OnDestroy {
   protected appVariablesService = inject(AppVariablesService);
   protected settingsService = inject(SettingsService);
   protected clientSettingsService = inject(ClientSettingsService);
+  protected layout = inject(LayoutModeService);
   protected currentUploadFile = '';
 
   private router = inject(Router);

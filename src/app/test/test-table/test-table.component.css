@@ -102,3 +102,18 @@ tr.is-selected > td {
   color: var(--ff-color-status-error-fg);
   box-shadow: inset 3px 0 0 var(--ff-color-status-error-solid);
 }
+
+.verdict {
+  margin-inline-end: var(--ff-space-2);
+}
+
+.run-result.lb-status-success,
+.run-result.lb-status-error {
+  box-shadow: none;
+  color: var(--ff-color-text-secondary);
+  font-size: 0.75rem;
+}
+
+.not-run {
+  font-size: 0.8125rem;
+}
