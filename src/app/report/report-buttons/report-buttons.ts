@@ -4,6 +4,7 @@ import { StubStrategy } from '../../shared/enums/stub-strategy';
 import { FormsModule } from '@angular/forms';
 import { TestResult } from '../../shared/interfaces/test-result';
 import { AppVariablesService } from '../../shared/services/app.variables.service';
+import { ClientSettingsService } from '../../shared/services/client.settings.service';
 import {
   NgbDropdown,
   NgbDropdownButtonItem,
@@ -19,17 +20,7 @@ export interface ReportButtonsState {
   saveAllowed: boolean;
 }
 
-export type ButtonCommand =
-  | 'makeNull'
-  | 'prettify'
-  | 'save'
-  | 'copyReport'
-  | 'rerun'
-  | 'customReportAction'
-  | 'hideMetadata'
-  | 'showMetadata'
-  | 'hideMessageContext'
-  | 'showMessageContext';
+export type ButtonCommand = 'close' | 'makeNull' | 'prettify' | 'save' | 'copyReport' | 'rerun' | 'customReportAction';
 
 export interface DownloadOptions {
   downloadReport: boolean;
@@ -57,8 +48,7 @@ export class ReportButtons implements OnInit, OnDestroy {
   downloadRequest = output<DownloadOptions>();
   @Input({ required: true }) state$!: Observable<ReportButtonsState>;
   @Input() originalCheckpointStubStrategy$?: Observable<number | undefined>;
-  @Input({ required: true }) originalReportStubStrategy$!: Observable<string | undefined>;
-  @Input({ required: true }) reset$!: Observable<void>;
+  @Input({ required: true }) originalReportStubStrategy$!: Observable<string | null | undefined>;
   @Input({ required: true }) rerunResult$!: Observable<TestResult | undefined>;
 
   protected state: ReportButtonsState = {
@@ -69,11 +59,12 @@ export class ReportButtons implements OnInit, OnDestroy {
 
   protected readonly StubStrategy = StubStrategy;
   protected currentCheckpointStubStrategyStr?: string;
-  protected currentReportStubStrategy?: string;
+  protected currentReportStubStrategy?: string | null;
   protected rerunResult?: TestResult;
   protected metadataTableVisible = false;
   protected messageContextTableVisible = false;
   protected appVariablesService = inject(AppVariablesService);
+  private clientSettingsService = inject(ClientSettingsService);
   private ngZone = inject(NgZone);
   private subscriptions = new Subscription();
 
@@ -107,8 +98,13 @@ export class ReportButtons implements OnInit, OnDestroy {
       }),
     );
     this.subscriptions.add(
-      this.reset$.subscribe(() => {
-        this.ngZone.run(() => this.reset());
+      this.clientSettingsService.metadataTableVisible$.subscribe((visible) => {
+        this.ngZone.run(() => (this.metadataTableVisible = visible));
+      }),
+    );
+    this.subscriptions.add(
+      this.clientSettingsService.messageContextTableVisible$.subscribe((visible) => {
+        this.ngZone.run(() => (this.messageContextTableVisible = visible));
       }),
     );
     this.subscriptions.add(
@@ -120,6 +116,10 @@ export class ReportButtons implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+  }
+
+  protected close(): void {
+    this.reportCommand.emit('close');
   }
 
   protected makeNull(): void {
@@ -163,26 +163,13 @@ export class ReportButtons implements OnInit, OnDestroy {
     this.downloadRequest.emit(downloadOptions);
   }
 
-  protected toggleMetadataTable(): void {
-    this.metadataTableVisible = !this.metadataTableVisible;
-    if (this.metadataTableVisible) {
-      this.reportCommand.emit('showMetadata');
-    } else {
-      this.reportCommand.emit('hideMetadata');
-    }
+  protected onMetadataTableVisibleChange(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.clientSettingsService.setMetadataTableVisible(checked);
   }
 
-  protected toggleMessageContextTable(): void {
-    this.messageContextTableVisible = !this.messageContextTableVisible;
-    if (this.messageContextTableVisible) {
-      this.reportCommand.emit('showMessageContext');
-    } else {
-      this.reportCommand.emit('hideMessageContext');
-    }
-  }
-
-  private reset(): void {
-    this.metadataTableVisible = false;
-    this.messageContextTableVisible = false;
+  protected onMessageContextTableVisibleChange(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.clientSettingsService.setMessageContextTableVisible(checked);
   }
 }

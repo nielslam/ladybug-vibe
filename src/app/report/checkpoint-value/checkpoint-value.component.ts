@@ -1,5 +1,6 @@
-import { Component, Input, OnDestroy, OnInit, output, ViewChild } from '@angular/core';
-import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
+import { Component, inject, Input, OnDestroy, OnInit, output, ViewChild } from '@angular/core';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
+import { ClientSettingsService } from '../../shared/services/client.settings.service';
 import { MonacoEditorComponent } from '../../monaco-editor/monaco-editor.component';
 import { DifferenceModalComponent } from '../difference-modal/difference-modal.component';
 import { DifferencesBuilder } from '../../shared/util/differences-builder';
@@ -7,36 +8,14 @@ import {
   NodeValueLabels,
   ReportAlertMessage2Component,
 } from '../report-alert-message2/report-alert-message2.component';
-import { NodeValueState, PartialReport, UpdateNode } from '../report.component';
 import { ButtonCommand, DownloadOptions, ReportButtons, ReportButtonsState } from '../report-buttons/report-buttons';
 import { StubStrategy } from '../../shared/enums/stub-strategy';
 import { TestResult } from '../../shared/interfaces/test-result';
 import { CheckpointMetadataTable } from '../checkpoint-metadata-table/checkpoint-metadata-table';
 import { MessagecontextTableComponent } from '../../shared/components/messagecontext-table/messagecontext-table.component';
-import { Checkpoint } from '../../shared/interfaces/checkpoint';
-import { prettify } from '../report.component';
+import { NodeValueState, UpdateNode, prettify } from '../../shared/classes/report-shared-strategy';
 import { UpdateCheckpoint, UpdateReport } from 'src/app/shared/interfaces/update-report';
-
-export interface PartialCheckpoint {
-  index: number;
-  uid: string;
-  message: string | null;
-  stubbed: boolean;
-  // TODO: Server will not send undefined. Issue https://github.com/wearefrank/ladybug-frontend/issues/1127.
-  encoding?: string | null;
-  // TODO: Server will not send undefined. Issue https://github.com/wearefrank/ladybug-frontend/issues/1127.
-  messageClassName?: string | null;
-  showConverted?: boolean;
-  preTruncatedMessageLength: number;
-  stubNotFound?: string;
-  stub: number;
-  parentReport: PartialReport;
-  name: string;
-  threadName: string;
-  typeAsString: string;
-  level: number;
-  sourceClassName?: number;
-}
+import { HierarchicalCheckpoint } from '../../shared/interfaces/hierarchical-report';
 
 @Component({
   selector: 'app-checkpoint-value',
@@ -57,36 +36,46 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
   save = output<UpdateNode>();
   downloadRequest = output<DownloadOptions>();
   @Input() height = 0;
-  @Input({ required: true }) originalCheckpoint$!: Observable<PartialCheckpoint | undefined>;
+  @Input({ required: true }) originalCheckpoint$!: Observable<HierarchicalCheckpoint | undefined>;
   @Input({ required: true }) saveDone$!: Observable<void>;
   @Input({ required: true }) rerunResult$!: Observable<TestResult | undefined>;
   @ViewChild(DifferenceModalComponent) saveModal!: DifferenceModalComponent;
   labels: NodeValueLabels | undefined;
   buttonStateSubject = new BehaviorSubject<ReportButtonsState>(CheckpointValueComponent.getDefaultButtonState());
 
-  protected originalCheckpoint: PartialCheckpoint | undefined;
+  protected originalCheckpoint: HierarchicalCheckpoint | undefined;
   protected metadataTableVisible = false;
   protected messageContextTableVisible = false;
   protected editorContentsSubject = new BehaviorSubject<string | undefined>(undefined);
   protected editorReadOnlySubject = new BehaviorSubject<boolean>(true);
   protected originalCheckpointStubStrategySubject = new BehaviorSubject<number | undefined>(undefined);
-  protected originalReportStubStrategySubject = new BehaviorSubject<string | undefined>(undefined);
-  protected buttonComponentResetSubject = new Subject<void>();
+  protected originalReportStubStrategySubject = new BehaviorSubject<string | null | undefined>(undefined);
+  private clientSettingsService = inject(ClientSettingsService);
   private actualEditorContents = '';
   private actualCheckpointStubStrategy?: number;
-  private actualReportStubStrategy?: string;
+  private actualReportStubStrategy?: string | null;
   private emptyIsNull = true;
   private subscriptions = new Subscription();
 
   ngOnInit(): void {
     this.subscriptions.add(
-      this.originalCheckpoint$.subscribe((value: PartialCheckpoint | undefined) => {
+      this.originalCheckpoint$.subscribe((value: HierarchicalCheckpoint | undefined) => {
         if (value !== undefined) {
           this.newOriginalCheckpoint(value);
         }
       }),
     );
     this.subscriptions.add(this.saveDone$.subscribe(() => this.saveModal.closeModal()));
+    this.subscriptions.add(
+      this.clientSettingsService.metadataTableVisible$.subscribe((visible) => {
+        this.metadataTableVisible = visible;
+      }),
+    );
+    this.subscriptions.add(
+      this.clientSettingsService.messageContextTableVisible$.subscribe((visible) => {
+        this.messageContextTableVisible = visible;
+      }),
+    );
     this.editorReadOnlySubject.next(false);
   }
 
@@ -96,7 +85,7 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
 
   onActualEditorContentsChanged(value: string): void {
     // We set the actualEditorContents already when we request new editor contents.
-    // When the new value is converted, we do not have to react.
+    // When the new value is confirmed, we do not have to react.
     if (this.actualEditorContents === value) {
       return;
     }
@@ -119,6 +108,10 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
 
   onButton(command: ButtonCommand): void {
     switch (command) {
+      case 'close': {
+        this.button.emit('close');
+        break;
+      }
       case 'makeNull': {
         this.editToNull();
         break;
@@ -145,22 +138,6 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
         this.button.emit('customReportAction');
         break;
       }
-      case 'showMetadata': {
-        this.metadataTableVisible = true;
-        break;
-      }
-      case 'hideMetadata': {
-        this.metadataTableVisible = false;
-        break;
-      }
-      case 'hideMessageContext': {
-        this.messageContextTableVisible = false;
-        break;
-      }
-      case 'showMessageContext': {
-        this.messageContextTableVisible = true;
-        break;
-      }
     }
   }
 
@@ -180,8 +157,8 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
     }
     return new DifferencesBuilder()
       .nullableVariable(this.originalCheckpoint.message, this.getEditedRealCheckpointValue(), 'Value', true)
-      .nonNullableVariable(
-        this.originalCheckpoint.parentReport.stubStrategy,
+      .nullableVariable(
+        this.originalCheckpoint.report.stubStrategy,
         this.actualReportStubStrategy,
         'Report level stub strategy',
       )
@@ -207,7 +184,7 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
       );
     }
     const message: string | null = this.getEditedRealCheckpointValue();
-    const checkpointId = `${this.originalCheckpoint!.index}`;
+    const checkpointId = `${this.originalCheckpoint!.id}`;
     let update: UpdateReport = {};
     const newMessage: boolean = message !== this.originalCheckpoint!.message;
     const newStub = this.actualCheckpointStubStrategy !== this.originalCheckpoint!.stub;
@@ -223,7 +200,7 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
       }
       update.checkpoints = [checkpointUpdate];
     }
-    if (this.actualReportStubStrategy !== this.originalCheckpoint!.parentReport.stubStrategy) {
+    if (this.actualReportStubStrategy !== this.originalCheckpoint!.report.stubStrategy) {
       update.stubStrategy = this.actualReportStubStrategy;
     }
     this.save.emit({
@@ -234,11 +211,6 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
 
   protected onDownload(downloadOptions: DownloadOptions): void {
     this.downloadRequest.emit(downloadOptions);
-  }
-
-  // TODO: Issue https://github.com/wearefrank/ladybug-frontend/issues/1127.
-  protected asCheckpoint(p: PartialCheckpoint): Checkpoint {
-    return p as Checkpoint;
   }
 
   protected monacoOptions: Partial<monaco.editor.IStandaloneEditorConstructionOptions> = {
@@ -252,24 +224,25 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
     wordWrap: 'on',
   };
 
-  private newOriginalCheckpoint(originalCheckpoint: PartialCheckpoint | undefined): void {
+  private newOriginalCheckpoint(originalCheckpoint: HierarchicalCheckpoint | undefined): void {
     if (originalCheckpoint === undefined) {
       throw new Error('CheckpointValueComponent.neworiginalCheckpoint(): Did not expect to receive value undefined');
     }
-    this.metadataTableVisible = false;
-    this.messageContextTableVisible = false;
+    if (originalCheckpoint.report === undefined) {
+      throw new Error('CheckpointValueComponent.neworiginalCheckpoint(): Checkpoint does not have its report defined');
+    }
     this.originalCheckpoint = originalCheckpoint;
     this.emptyIsNull = this.originalCheckpoint.message === null;
-    const requestedEditorContents = originalCheckpoint.message === null ? '' : originalCheckpoint.message;
+    const requestedEditorContents: string =
+      originalCheckpoint.message === null ? '' : this.normalizeLineEndings(originalCheckpoint.message)!;
     // Do not trust the Monaco editor sends an event for the first text.
     this.actualEditorContents = requestedEditorContents;
     this.actualCheckpointStubStrategy = originalCheckpoint.stub;
-    this.actualReportStubStrategy = originalCheckpoint.parentReport.stubStrategy;
+    this.actualReportStubStrategy = originalCheckpoint.report.stubStrategy;
     this.handleLabelsAndNodeValueState();
     this.editorContentsSubject.next(requestedEditorContents);
     this.originalCheckpointStubStrategySubject.next(originalCheckpoint.stub);
-    this.originalReportStubStrategySubject.next(originalCheckpoint.parentReport.stubStrategy);
-    this.buttonComponentResetSubject.next();
+    this.originalReportStubStrategySubject.next(originalCheckpoint.report.stubStrategy);
   }
 
   private editToNull(): void {
@@ -297,9 +270,14 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
         'CheckpointValueComponent.handleLabelsAndNodeValueState(): Expected that actualReportStubStrategy !== undefined because a checkpoint was read',
       );
     }
+    // There is a case that the value represented by the editor differs from the original value while
+    // still isEdited() returns false. This has to do with line endings. When the original value has
+    // carriage return (CR), the Monaco editor represents it as line feed (LF). This difference does
+    // not mean that the user intended to edit. When the user does edit and save the checkpoints,
+    // the line endings are converted to LF.
     const isEdited = this.isEdited();
     const editedCheckpointValue = this.getEditedRealCheckpointValue();
-    const isReadOnly = this.originalCheckpoint === undefined ? true : !this.originalCheckpoint.parentReport.crudStorage;
+    const isReadOnly = this.originalCheckpoint === undefined ? true : !this.originalCheckpoint.report.crudStorage;
     this.labels = {
       isReadOnly,
       isEdited,
@@ -315,12 +293,14 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
         this.originalCheckpoint.message,
         this.originalCheckpoint.preTruncatedMessageLength,
       ),
-      stubNotFound: this.originalCheckpoint.stubNotFound,
+      stubNotFound: this.originalCheckpoint.stubNotFound ?? undefined,
     };
     this.nodeValueState.emit({
       isReadOnly,
       isEdited,
-      storageId: this.originalCheckpoint?.parentReport.storageId,
+      storageId: this.originalCheckpoint?.report.storageId,
+      storageName: this.originalCheckpoint?.report.storageName,
+      checkpointsFromView: this.originalCheckpoint?.report.checkpointsFromView,
     });
     const saveAllowed = !isReadOnly && isEdited;
     this.buttonStateSubject.next({
@@ -332,11 +312,24 @@ export class CheckpointValueComponent implements OnInit, OnDestroy {
 
   private isEdited(): boolean {
     const editedCheckpointValue = this.getEditedRealCheckpointValue();
-    const isCheckpointEdited = editedCheckpointValue !== this.originalCheckpoint!.message;
+    const isCheckpointEdited =
+      this.normalizeLineEndings(editedCheckpointValue) !== this.normalizeLineEndings(this.originalCheckpoint!.message);
     const isCheckpointStubStrategyEdited = this.actualCheckpointStubStrategy !== this.originalCheckpoint!.stub;
-    const isReportStubStrategyEdited =
-      this.actualReportStubStrategy !== this.originalCheckpoint!.parentReport.stubStrategy;
+    const isReportStubStrategyEdited = this.actualReportStubStrategy !== this.originalCheckpoint!.report.stubStrategy;
     return isCheckpointEdited || isCheckpointStubStrategyEdited || isReportStubStrategyEdited;
+  }
+
+  private normalizeLineEndings(value: string | null): string | null {
+    // Normalise CR and CRLF to LF to match what Monaco will emit after its own
+    // line-ending normalisation. Without this the guard in onActualEditorContentsChanged
+    // fails on first load, causing a false-positive isEdited() result.
+    //
+    // The Monaco editor does not provide control over the line endings you use anyway.
+    // After editing, line endings are always LF.
+    if (value === null) {
+      return null;
+    }
+    return value.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
   }
 
   private static getEncoding(e: string | null | undefined): string | undefined {

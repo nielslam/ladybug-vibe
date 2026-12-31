@@ -8,14 +8,16 @@
   filter: brightness(85%);
 }
 
-.upload {
-  display: none;
+.statusSuccess {
+  background-color: #c3e6cb;
 }
 
-.table-wrapper {
-  width: 100% !important;
-  flex-flow: column;
-  height: 100%;
+.statusNull {
+  background-color: #A9A9A9FF;
+}
+
+.statusError {
+  background-color: #f79c9c;
 }
 
 th {
@@ -47,43 +49,8 @@ th {
   vertical-align: middle;
 }
 
-.header-cell > div {
-  margin: 0 auto auto 0;
-}
-
-.filter-header {
-  vertical-align: middle;
-  padding-right: 0.25rem;
-}
-
 .vertical-middle {
   vertical-align: middle;
-}
-
-.input-field {
-  width: 4rem;
-}
-
-.input-group-container {
-  width: auto;
-}
-
-.filter-option {
-  height: fit-content;
-
-  > span {
-    font-size: 9pt;
-  }
-}
-
-.progress-report-timeout {
-  color: red;
-  margin: 0;
-  width: fit-content;
-}
-
-.alert-danger {
-  margin-bottom: 0;
 }
 
 .mat-mdc-header-row {
@@ -98,17 +65,13 @@ th {
 
 td.mat-mdc-cell {
   border: none;
-}
 
-.button-row {
-  margin: 0.25rem 0.25rem 0.75rem 0.25rem;
-}
+  &:hover {
+    filter: brightness(85%);
+    cursor: pointer;
 
-.button-row,
-.progress-buttons {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.25rem 0.375rem;
-  flex-wrap: wrap;
+    &.highlight {
+      filter: brightness(50%);
+    }
+  }
 }

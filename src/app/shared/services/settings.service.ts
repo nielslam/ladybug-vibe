@@ -1,60 +1,142 @@
-import { Injectable } from '@angular/core';
-import { Observable, ReplaySubject, Subject } from 'rxjs';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { HttpService } from './http.service';
+import { OptionsSettings } from '../interfaces/options-settings';
+import { UploadParameters } from '../interfaces/upload-params';
+import { ToastService } from './toast.service';
+import { ErrorHandling } from '../classes/error-handling.service';
+
+export interface ServerSettings {
+  isGeneratorEnabled: boolean;
+  regexFilter: string | null;
+  transformation: string | null;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class SettingsService {
-  //Show multiple files in debug tree
-  public readonly defaultShowMultipleFilesAtATime: boolean = true;
-  private showMultipleAtATimeKey = 'showMultipleFilesAtATime';
-  private showMultipleAtATimeSubject: Subject<boolean> = new ReplaySubject(1);
+  private httpService = inject(HttpService);
+  private toastService = inject(ToastService);
+  private errorHandler = inject(ErrorHandling);
+  private static INITIALIZATION_IDLE = 0;
+  private static INITIALIZATION_BUSY = 1;
+  public static INITIALIZATION_SUCCESS = 2;
+  public static INITIALIZATION_ERROR = 3;
+  private static INITIALIZATION_POLL_INTERVAL_MS = 100;
 
-  public showMultipleAtATimeObservable: Observable<boolean> = this.showMultipleAtATimeSubject.asObservable();
+  private initializationState = SettingsService.INITIALIZATION_IDLE;
+  private _roles: string[] = ['unknown'];
+  private _isGeneratorEnabled = false;
+  private _regexFilter: string | null = null;
+  private _transformation: string | null = null;
+  private testModeEnabled = false;
 
-  //Table spacing settings
-
-  public readonly defaultTableSpacing: number = 1;
-  private tableSpacingKey = 'tableSpacing';
-  private tableSpacingSubject: Subject<number> = new ReplaySubject(1);
-
-  public tableSpacingObservable: Observable<number> = this.tableSpacingSubject.asObservable();
-
-  //Table settings
-
-  public readonly defaultAmountOfRecordsInTable: number = 10;
-  private amountOfRecordsInTableKey = 'amountOfRecordsInTable';
-  private amountOfRecordsInTableSubject: Subject<number> = new ReplaySubject(1);
-
-  public amountOfRecordsInTableObservable: Observable<number> = this.amountOfRecordsInTableSubject.asObservable();
-
-  constructor() {
-    this.loadSettingsFromLocalStorage();
+  // Life cycle hooks like ngOnInit are not available for services.
+  // Therefore this method is introduced. It should be run by every
+  // component injecting this service.
+  // As a consequence it should work when executed in parallel.
+  public async init(): Promise<number> {
+    if (this.initializationState === SettingsService.INITIALIZATION_IDLE) {
+      this.initializationState = SettingsService.INITIALIZATION_BUSY;
+      try {
+        await this.refresh();
+        this.initializationState = SettingsService.INITIALIZATION_SUCCESS;
+        return this.initializationState;
+      } catch {
+        this.initializationState = SettingsService.INITIALIZATION_ERROR;
+        return this.initializationState;
+      }
+    } else if (this.initializationState === SettingsService.INITIALIZATION_BUSY) {
+      await new Promise((resolve) => setTimeout(resolve, SettingsService.INITIALIZATION_POLL_INTERVAL_MS));
+      return this.init();
+    } else {
+      return this.initializationState;
+    }
   }
 
-  public setShowMultipleAtATime(value: boolean = this.defaultShowMultipleFilesAtATime): void {
-    this.showMultipleAtATimeSubject.next(value);
-    localStorage.setItem(this.showMultipleAtATimeKey, String(value));
+  public isUiAsDataAdmin(): boolean {
+    const isDataAdmin = this._roles.includes('admin') || this._roles.includes('tester');
+    return isDataAdmin || this.testModeEnabled;
   }
 
-  public setTableSpacing(value: number = this.defaultTableSpacing): void {
-    this.tableSpacingSubject.next(value);
-    localStorage.setItem(this.tableSpacingKey, String(value));
+  public isGeneratorEnabled(): boolean {
+    return this._isGeneratorEnabled;
   }
 
-  public setAmountOfRecordsInTable(value: number = this.defaultAmountOfRecordsInTable): void {
-    this.amountOfRecordsInTableSubject.next(value);
-    localStorage.setItem(this.amountOfRecordsInTableKey, String(value));
+  public getRegexFilter(): string | null {
+    return this._regexFilter;
   }
 
-  private loadSettingsFromLocalStorage(): void {
-    this.setShowMultipleAtATime(localStorage.getItem(this.showMultipleAtATimeKey) === 'true');
-    const MAX_ALLOWED_DROPDOWN_VALUE = 8;
-    const temporaryTableSpacing: number = +(localStorage.getItem(this.tableSpacingKey) ?? 1);
-    const cappedTableSpacing: number = Math.min(temporaryTableSpacing, MAX_ALLOWED_DROPDOWN_VALUE);
-    this.setTableSpacing(cappedTableSpacing);
-    const amountOfRecordsInTable =
-      localStorage.getItem(this.amountOfRecordsInTableKey) ?? this.defaultAmountOfRecordsInTable;
-    this.setAmountOfRecordsInTable(+amountOfRecordsInTable);
+  public getTransformation(): string | null {
+    return this._transformation;
+  }
+
+  public async refresh(): Promise<void> {
+    try {
+      const optionsSettings: OptionsSettings = await firstValueFrom(this.httpService.getSettings());
+      const rolesString: string = optionsSettings.roles.join(', ');
+      console.log(`Received from backend: roles=${rolesString}`);
+      this._roles = optionsSettings.roles;
+      this._isGeneratorEnabled = optionsSettings.generatorEnabled!;
+      this._regexFilter = optionsSettings.regexFilter!;
+      this._transformation = null;
+      if (optionsSettings.transformation !== undefined) {
+        this._transformation = optionsSettings.transformation;
+      }
+      const uiTestMode = optionsSettings.uiTestMode.toLowerCase();
+      if (uiTestMode === 'dont_block_backend' || uiTestMode === 'no_auth') {
+        this.testModeEnabled = true;
+      }
+      if (this.testModeEnabled) {
+        console.log('SettingsService: testMode enabled');
+      } else {
+        console.log('SettingsService: testMode disabled');
+      }
+    } catch (error: unknown) {
+      this.errorHandler.handleUnknownError(error);
+    }
+  }
+
+  public async saveAsDataAdmin(settings: ServerSettings): Promise<void> {
+    try {
+      const isSettingsChanged =
+        settings.isGeneratorEnabled !== this._isGeneratorEnabled || settings.regexFilter !== this._regexFilter;
+      const isTransformationChanged = settings.transformation !== this._transformation;
+      if (!(isSettingsChanged || isTransformationChanged)) {
+        return;
+      }
+      const uploadParameters: UploadParameters = {};
+      if (isSettingsChanged) {
+        uploadParameters.generatorEnabled = settings.isGeneratorEnabled;
+        uploadParameters.regexFilter = settings.regexFilter === null ? '' : settings.regexFilter;
+      }
+      if (isTransformationChanged) {
+        uploadParameters.transformation = settings.transformation === null ? '' : settings.transformation;
+      }
+      await firstValueFrom(this.httpService.postSettingsAsDataAdmin(uploadParameters));
+      this._isGeneratorEnabled = settings.isGeneratorEnabled;
+      this._regexFilter = settings.regexFilter;
+      this._transformation = settings.transformation;
+    } catch (error: unknown) {
+      this.errorHandler.handleUnknownError(error);
+    }
+  }
+
+  public async saveAsObserver(transformation: string): Promise<void> {
+    try {
+      await firstValueFrom(this.httpService.postTransformationAsObserver(transformation));
+    } catch (error: unknown) {
+      this.errorHandler.handleUnknownError(error);
+    }
+  }
+
+  public async backToFactory(): Promise<void> {
+    try {
+      await firstValueFrom(this.httpService.resetSettings());
+      this.refresh();
+    } catch (error: unknown) {
+      this.errorHandler.handleUnknownError(error);
+    }
   }
 }

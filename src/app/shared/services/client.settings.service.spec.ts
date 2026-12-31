@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import { ClientSettingsService } from './client.settings.service';
 
-import { FilterService } from './filter.service';
-
-describe('FilterService', () => {
-  let service: FilterService;
+describe('SettingsService', () => {
+  let service: ClientSettingsService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(FilterService);
+    service = TestBed.inject(ClientSettingsService);
   });
 
   it('should be created', () => {

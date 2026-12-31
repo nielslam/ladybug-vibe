@@ -1,6 +1,7 @@
 describe('Test the Test tab', () => {
   before(() => {
     cy.resetApp();
+    cy.initializeApp();
   });
 
   beforeEach(() => {
@@ -11,13 +12,21 @@ describe('Test the Test tab', () => {
     cy.navigateToTestTabAndAwaitLoadingSpinner();
   });
 
-  afterEach(() => cy.resetApp());
+  afterEach(() => {
+    cy.resetApp();
+    cy.initializeApp();
+  });
 
   it('should show storage ids in table when setting is enabled', () => {
-    cy.get('[data-cy-test="settings"]').click();
-    cy.get('[data-cy-test-settings="showStorageIds"]').check();
-    cy.get('[data-cy-test-settings="save"]').click();
+    // Default is that storag ids are not shown.
+    cy.get('[data-cy-test="showHideStorageIds"]').as('showHideStorageIds').contains('Show storage ids');
+    cy.get('[data-cy-test-table="storageId"]').should('not.exist');
+    cy.get('@showHideStorageIds').click();
+    cy.get('@showHideStorageIds').contains('Hide storage ids');
     cy.get('[data-cy-test-table="storageId"]').should('be.visible');
+    cy.get('@showHideStorageIds').click();
+    cy.get('@showHideStorageIds').contains('Show storage ids');
+    cy.get('[data-cy-test-table="storageId"]').should('not.exist');
   });
 
   it('Should delete one report at a time with deleteSelected button', () => {
@@ -57,6 +66,10 @@ describe('Test the Test tab', () => {
   it('Should not open delete modal when there are no tests', () => {
     cy.get('[data-cy-test="deleteAll"]').click();
     cy.get('[data-cy-delete-modal="confirm"]').should('exist').click();
+    // Wait for the delete request and table reload to finish before checking that
+    // deleteAll/deleteSelected no longer open the modal, otherwise this can race with
+    // the still-in-flight reload and see stale (non-empty) report data.
+    cy.checkTestTableNumRows(0);
     cy.get('[data-cy-test="deleteAll"]').click();
     cy.get('[data-cy-delete-modal="confirm"]').should('not.exist');
     cy.get('[data-cy-test="deleteSelected"]').click();
@@ -67,7 +80,7 @@ describe('Test the Test tab', () => {
     cy.get('[data-cy-test="runReport"]').eq(0).click();
     cy.get('[data-cy-test="runResult"]').should('be.visible');
     cy.get('[data-cy-test="compareReport"]').eq(0).click();
-    cy.get('[data-cy-nav-tab="testTab"]').click();
+    cy.get('[data-cy-nav-tab="test"]').click();
     cy.get('[data-cy-test="runResult"]').should('be.visible');
   });
 });

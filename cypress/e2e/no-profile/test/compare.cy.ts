@@ -10,6 +10,7 @@ describe('Tests for compare button in test tab', () => {
 
   afterEach(() => {
     cy.resetApp();
+    cy.initializeApp();
   })
 
   it('should show compare button if exactly two reports are selected', () => {
@@ -26,18 +27,20 @@ describe('Tests for compare button in test tab', () => {
 
   it('should open a compare tab when clicking the compare button in the test tab', () => {
     selectFirstTwoReportsInTestTab(true)
-    cy.get('[data-cy-nav-tab="Compare"]').should('exist');
+    cy.get('[data-cy-nav-tab] :contains(Compare)').should('exist');
     cy.get('app-compare').should('exist');
   });
 
   it('should open the correct reports in compare tab', () => {
-    cy.get('[data-cy-test="settings"]').click();
-    cy.get('[data-cy-test-settings="showStorageIds"]').check();
-    cy.get('[data-cy-test-settings="save"]').click();
+    // Default is that storag ids are not shown.
+    cy.get('[data-cy-test="showHideStorageIds"]').as('showHideStorageIds').contains('Show storage ids');
+    cy.get('[data-cy-test-table="storageId"]').should('not.exist');
+    cy.get('@showHideStorageIds').click();
+    cy.get('@showHideStorageIds').contains('Hide storage ids');
     cy.get('[data-cy-test-table="storageId"]').eq(0).invoke('text').then((firstStorageId) => {
       cy.get('[data-cy-test-table="storageId"]').eq(1).invoke('text').then((secondStorageId) => {
         selectFirstTwoReportsInTestTab(true)
-        cy.get('[data-cy-nav-tab="Compare"]').should('exist');
+        cy.get('[data-cy-nav-tab] :contains(Compare)').should('exist');
         cy.get('app-compare').should('exist');
         cy.url().should('include', firstStorageId).and('include', secondStorageId);
       });

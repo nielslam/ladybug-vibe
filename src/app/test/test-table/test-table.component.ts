@@ -6,17 +6,16 @@ import {
   inject,
   Input,
   OnChanges,
+  OnDestroy,
+  OnInit,
   Output,
   SimpleChanges,
 } from '@angular/core';
 import { TestListItem } from '../../shared/interfaces/test-list-item';
-import { catchError } from 'rxjs';
+import { catchError, Subscription } from 'rxjs';
 import { HttpService } from '../../shared/services/http.service';
 import { ErrorHandling } from '../../shared/classes/error-handling.service';
 import { TabService } from '../../shared/services/tab.service';
-import { Report } from '../../shared/interfaces/report';
-import { ReportData } from '../../shared/interfaces/report-data';
-import { View } from '../../shared/interfaces/view';
 import { TestReportsService } from '../test-reports.service';
 import { ToastService } from '../../shared/services/toast.service';
 import { FormsModule } from '@angular/forms';
@@ -33,6 +32,10 @@ import {
   MatTable,
 } from '@angular/material/table';
 import { NgClass, NgIf } from '@angular/common';
+import { ClientSettingsService } from 'src/app/shared/services/client.settings.service';
+import { HierarchicalReport } from 'src/app/shared/interfaces/hierarchical-report';
+import { Router } from '@angular/router';
+import { CompareData } from '../../compare/compare-data';
 
 @Component({
   selector: 'app-test-table',
@@ -56,26 +59,39 @@ import { NgClass, NgIf } from '@angular/common';
   styleUrl: './test-table.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TestTableComponent implements OnChanges, AfterContentChecked {
+export class TestTableComponent implements OnInit, OnDestroy, OnChanges, AfterContentChecked {
   @Input({ required: true }) reports!: TestListItem[];
   @Input() currentFilter = '';
-  @Input() showStorageIds?: boolean;
   @Output() runEvent: EventEmitter<TestListItem> = new EventEmitter<TestListItem>();
   @Output() fullyLoaded: EventEmitter<void> = new EventEmitter<void>();
   @Output() changePath: EventEmitter<TestListItem> = new EventEmitter<TestListItem>();
+  showStorageIds = true;
   amountOfSelectedReports = 0;
   protected displayedColumns: string[] = [];
 
+  private router = inject(Router);
   private httpService = inject(HttpService);
+  private clientSettingsService = inject(ClientSettingsService);
   private errorHandler = inject(ErrorHandling);
   private tabService = inject(TabService);
   private testReportsService = inject(TestReportsService);
   private toastService = inject(ToastService);
+  private subscriptions = new Subscription();
+
+  ngOnInit(): void {
+    this.subscriptions.add(
+      this.clientSettingsService.showStorageIdsInTestTabObservable.subscribe((value) => {
+        this.showStorageIds = value;
+        this.updateDisplayColumn();
+      }),
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['showStorageIds']) {
-      this.updateDisplayColumn();
-    }
     if (changes['currentFilter'] || changes['reports']) {
       this.amountOfSelectedReports = 0;
       for (const report of this.reports) {
@@ -101,18 +117,20 @@ export class TestTableComponent implements OnChanges, AfterContentChecked {
 
   openReport(storageId: number): void {
     this.httpService
-      .getReport(storageId, this.testReportsService.storageName)
+      .getHierarchicalReports([storageId], this.testReportsService.storageName, null)
       .pipe(catchError(this.errorHandler.handleError()))
       .subscribe({
-        next: (report: Report): void => {
-          const reportData: ReportData = {
-            report: report,
-            currentView: {
-              storageName: this.testReportsService.storageName,
-              metadataNames: this.testReportsService.metadataNames,
-            } as View,
-          };
-          this.tabService.openNewTab(reportData);
+        next: (reports: HierarchicalReport[]): void => {
+          // No need to download the same report twice. We cache the report
+          // so the report component can fetch it when it opens.
+          this.tabService.openReportTab(
+            reports[0].storageName,
+            reports[0].storageId,
+            reports[0].name,
+            reports[0],
+            // When report closes return to test tab.
+            'test',
+          );
         },
       });
   }
@@ -138,12 +156,7 @@ export class TestTableComponent implements OnChanges, AfterContentChecked {
 
   compareReports(report: TestListItem): void {
     if (report.reranReport) {
-      const tabId: string = this.tabService.createCompareTabId(
-        report.reranReport.originalReport,
-        report.reranReport.runResultReport,
-      );
-      this.tabService.openNewCompareTab({
-        id: tabId,
+      const compareData: CompareData = {
         originalReport: {
           ...report.reranReport.originalReport,
           storageName: this.testReportsService.storageName,
@@ -153,7 +166,16 @@ export class TestTableComponent implements OnChanges, AfterContentChecked {
           ...report.reranReport.runResultReport,
           storageName: 'Debug',
         },
-      });
+      };
+      this.tabService.openCompareTab(
+        this.testReportsService.storageName,
+        report.reranReport.originalReport.storageId,
+        this.testReportsService.storageName,
+        report.reranReport.runResultReport.storageId,
+        compareData,
+        // When comparison closes return to test tab
+        'test',
+      );
     }
   }
 

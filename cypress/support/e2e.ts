@@ -15,13 +15,24 @@
 
 Cypress.on('uncaught:exception', (err, runnable) => {
   // Ignore Identifier '_amdLoaderGlobal' has already been declared
-  if (err.name === 'SyntaxError' && err.message.indexOf('_amdLoaderGlobal') >= 0) {
+  if (err.name === 'SyntaxError' && err.message.includes('_amdLoaderGlobal')) {
+    return false;
+  }
+  if (err.message.includes('WorkerGlobalScope')) {
+    return false;
+  }
+  if (err.name === 'ResizeObserver') {
+    return false;
+  }
+  if (err.message.includes('ResizeObserver')) {
     return false;
   }
   return;
 })
 
 import 'cypress-file-upload';
+
+export const STORAGE_ID_COLUMN = 1;
 
 // Import commands.js using ES2015 syntax:
 import './commands';

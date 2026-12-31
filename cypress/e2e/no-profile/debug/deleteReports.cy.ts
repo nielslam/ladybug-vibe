@@ -1,6 +1,7 @@
 describe('About deleting reports', () => {
   beforeEach(() => {
-    cy.resetApp()
+    cy.resetApp();
+    cy.initializeApp();
   });
 
   beforeEach(() => {
@@ -13,7 +14,8 @@ describe('About deleting reports', () => {
 
   afterEach(() => {
     cy.get('[data-cy-change-view-dropdown]').select('White box');
-    cy.resetApp()
+    cy.resetApp();
+    cy.initializeApp();
   });
 
   it('Should change view and delete a single report with the deleteSelected button', () => {
@@ -37,6 +39,7 @@ describe('About deleting reports', () => {
   });
 
   it ('Should not open the delete modal when there are no reports', () => {
+    cy.assertDebugTableLength(2);
     cy.get('[data-cy-debug="deleteAll"]').click();
     cy.get('[data-cy-delete-modal="confirm"]').should('exist').click();
     cy.get('[data-cy-debug="deleteAll"]').click();

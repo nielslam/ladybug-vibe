@@ -2,7 +2,6 @@
   <app-report-buttons
     [state$]="buttonStateSubject"
     [originalReportStubStrategy$]="originalReportStubStrategySubject"
-    [reset$]="buttonComponentResetSubject"
     [rerunResult$]="rerunResult$"
     (reportCommand)="onButton($event)"
     (reportStubStrategyChange)="onReportStubStrategyChange($event)"
@@ -19,7 +18,7 @@
   </div>
   <div class="form-group">
     <label class="mb-2 mx-1">Description</label>
-    <input [(ngModel)]="editedDescription" class="form-control mb-2 mx-1" placeholder="Description" (input)="onInputChange()">
+    <input data-cy-element-name="description" [(ngModel)]="editedDescription" class="form-control mb-2 mx-1" placeholder="Description" (input)="onInputChange()">
   </div>
   <div class="form-group">
     <label class="mb-2 mx-1">Path</label>
@@ -33,6 +32,7 @@
           <div class="form-group row">
             <div class="col-sm-5">
               <input
+                data-cy-element-name="variableName"
                 [(ngModel)]="variable.name"
                 [ngClass]="{'is-invalid': duplicateVariables.has(index)}"
                 class="form-control" placeholder="Name"
@@ -40,7 +40,13 @@
                 (blur)="addEmptyVariableWhenNeeded()">
             </div>
             <div class="col-sm-5">
-              <input [(ngModel)]="variable.value" [ngClass]="{'is-invalid': duplicateVariables.has(index)}" class="form-control" placeholder="Value" (input)="onInputChange()">
+              <input
+                data-cy-element-name="variableValue"
+                [(ngModel)]="variable.value"
+                [ngClass]="{'is-invalid': duplicateVariables.has(index)}"
+                class="form-control"
+                placeholder="Value"
+                (input)="onInputChange()">
             </div>
             @if (index < editedVariables.length - 1) {
               <div class="col-sm-2">
